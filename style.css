@@ -202,3 +202,9 @@ body::after {
 .item.can-buy .item-info { color: var(--cyan); }
 .bit { font-size: 11px; color: var(--dim); }
 .float { font-size: 22px; z-index: 2; text-shadow: 0 0 8px var(--cyan); }
+.setup-row {
+  display: flex; justify-content: space-between; gap: 8px;
+  padding: 7px 0; border-bottom: 1px solid #0d3a1c; font-size: 13px;
+}
+.item.locked { border-style: dashed; }
+.item.locked .name { letter-spacing: 3px; }

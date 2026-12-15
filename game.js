@@ -17,13 +17,17 @@ document.querySelectorAll('.tab').forEach(tab => {
 
 // ---- game state ----
 const ITEMS = [
-  { id: 'kiddie', name: 'Script kiddie', baseCost: 15,  dps: 0.1 },
-  { id: 'hacker', name: 'Hacker',        baseCost: 100, dps: 1 },
+  { id: 'kiddie',  name: 'Script kiddie',  baseCost: 15,       dps: 0.1 },
+  { id: 'hacker',  name: 'Hacker',         baseCost: 100,      dps: 1 },
+  { id: 'botnet',  name: 'Botnet',         baseCost: 1100,     dps: 8 },
+  { id: 'ai',      name: 'AI cracker',     baseCost: 12000,    dps: 47 },
+  { id: 'leak',    name: 'Database leak',  baseCost: 130000,   dps: 260 },
+  { id: 'quantum', name: 'Quantum rig',    baseCost: 1400000,  dps: 1400 },
+  { id: 'agi',     name: 'Rogue AGI',      baseCost: 20000000, dps: 7800 },
 ];
 
-const state = { data: 0, clickValue: 1, dps: 0, owned: {} };
-ITEMS.forEach(i => { state.owned[i.id] = 0; });
-
+const state = { data: 0, clickValue: 1, dps: 0, owned: {}, seen: {} };
+ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
 const dataEl = document.getElementById('data');
 const dpsEl = document.getElementById('dps');
 const center = document.querySelector('.center');
@@ -61,6 +65,10 @@ laptopEl.addEventListener('click', e => {
 // ---- shop ----
 const itemEls = {};
 
+function fmtRate(n) {
+  return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
+}
+
 function cost(item) {
   return Math.ceil(item.baseCost * Math.pow(1.15, state.owned[item.id]));
 }
@@ -75,6 +83,7 @@ function buy(item) {
   state.data -= c;
   state.owned[item.id]++;
   recalcDps();
+  updateSetup();
   fx.buy();
   render();
 }
@@ -85,7 +94,7 @@ function buildShop() {
     const btn = document.createElement('button');
     btn.className = 'item';
     btn.innerHTML = `
-      <span class="item-top"><span>${item.name}</span><span class="owned"></span></span>
+      <span class="item-top"><span class="name"></span><span class="owned"></span></span>
       <span class="item-bottom"><span class="price"></span><span class="rate"></span></span>`;
     btn.onclick = () => buy(item);
     list.appendChild(btn);
@@ -100,14 +109,35 @@ function updateShop() {
     const btn = itemEls[item.id];
     if (!btn) return;
     const c = cost(item);
+    // reveal an item once you're halfway to affording it
+    if (!state.seen[item.id] && state.data >= item.baseCost * 0.5) state.seen[item.id] = true;
+    const seen = state.seen[item.id];
+    btn.classList.toggle('locked', !seen);
     btn.classList.toggle('can-buy', state.data >= c);
+    btn.querySelector('.name').textContent = seen ? item.name : '???';
     btn.querySelector('.owned').textContent = 'x' + state.owned[item.id];
     btn.querySelector('.price').textContent = c.toLocaleString() + ' data';
-    btn.querySelector('.rate').textContent = '+' + item.dps + '/s each';
+    btn.querySelector('.rate').textContent = seen ? '+' + fmtRate(item.dps) + '/s each' : 'locked';
   });
 }
 
+function updateSetup() {
+  const box = document.getElementById('setup-list');
+  const mine = ITEMS.filter(i => state.owned[i.id] > 0);
+  if (!mine.length) {
+    box.innerHTML = '<p class="muted">nothing yet. open the shop.</p>';
+    return;
+  }
+  box.innerHTML = mine.map(i => `
+    <div class="setup-row">
+      <span>${i.name}</span>
+      <span>x${state.owned[i.id]}</span>
+      <span class="rate">+${fmtRate(i.dps * state.owned[i.id])}/s</span>
+    </div>`).join('');
+}
+
 buildShop();
+updateSetup();
 render();
 
 // ---- game loop ----
