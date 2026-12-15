@@ -1,6 +1,11 @@
 :root {
-  --bg: #050805; --panel: #0a110c; --line: #1f3d2a;
-  --green: #00ff66; --dim: #3f8f5f; --cyan: #00e5ff;
+  --bg: #000;
+  --panel: #020702;
+  --line: #19c750;
+  --green: #39ff7a;
+  --dim: #2fa85c;
+  --cyan: #00f0ff;
+  --glow: rgba(57, 255, 122, .45);
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -117,4 +122,25 @@ body {
 @keyframes floatup {
   from { opacity: 1; transform: translate(-50%, -50%); }
   to   { opacity: 0; transform: translate(-50%, -140px); }
+}
+
+/* neon outlines + glow */
+body { text-shadow: 0 0 6px rgba(57, 255, 122, .35); }
+.panel, .topbar, .shop-btn, .term-in, .target {
+  border-color: var(--line);
+  box-shadow: 0 0 10px rgba(57, 255, 122, .12);
+}
+.panel:hover, .shop-btn:hover { box-shadow: 0 0 16px var(--glow); }
+.logo { text-shadow: 0 0 12px var(--glow); }
+.modal-box { box-shadow: 0 0 30px var(--glow); }
+
+/* laptop picks up the new colors */
+.laptop [stroke] { stroke: var(--green); }
+.laptop rect[fill="#0b140d"] { fill: #000; }
+.laptop { filter: drop-shadow(0 0 10px var(--glow)); }
+
+/* optional: subtle CRT scanlines over the whole page */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0, rgba(0,0,0,.18) 1px, transparent 1px, transparent 3px);
 }

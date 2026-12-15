@@ -17,13 +17,15 @@ document.querySelectorAll('.tab').forEach(tab => {
 });
 
 // ---- game state ----
-const state = { data: 0, clickValue: 1 };
+const state = { data: 0, clickValue: 1, dps: 0 };
 
 const dataEl = document.getElementById('data');
+const dpsEl = document.getElementById('dps');
 const center = document.querySelector('.center');
 
 function render() {
   dataEl.textContent = Math.floor(state.data).toLocaleString();
+  dpsEl.textContent = state.dps.toLocaleString(undefined, { maximumFractionDigits: 1 });
 }
 
 function floatText(text, x, y) {
@@ -44,3 +46,14 @@ document.getElementById('laptop').addEventListener('click', e => {
 });
 
 render();
+
+// ---- game loop ----
+let last = performance.now();
+function loop(now) {
+  const dt = (now - last) / 1000;   // seconds since last frame
+  last = now;
+  state.data += state.dps * dt;
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
