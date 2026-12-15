@@ -57,7 +57,6 @@ laptopEl.addEventListener('click', e => {
   fx.glitch(laptopEl);
 });
 
-render();
 
 // ---- shop ----
 const itemEls = {};
@@ -109,6 +108,7 @@ function updateShop() {
 }
 
 buildShop();
+render();
 
 // ---- game loop ----
 let last = performance.now();
