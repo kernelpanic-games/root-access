@@ -145,16 +145,58 @@ body::after {
   background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0, rgba(0,0,0,.18) 1px, transparent 1px, transparent 3px);
 }
 
+/* shop items */
 .item {
-  display: flex; flex-direction: column; gap: 4px; width: 100%;
-  text-align: left; background: var(--bg); color: var(--dim);
-  border: 1px solid var(--line); border-radius: 8px;
+  display: flex; flex-direction: column; gap: 6px; width: 100%;
+  text-align: left; background: var(--bg); color: var(--green);
+  border: 1px solid #0d3a1c; border-radius: 8px;
   padding: 10px 12px; margin-bottom: 8px; font-family: inherit;
   cursor: not-allowed;
   transition: transform .15s, border-color .15s, box-shadow .15s;
 }
-.item:hover { transform: translateY(-2px); border-color: var(--green); }
-.item.can-buy { color: var(--green); box-shadow: 0 0 12px var(--glow); cursor: pointer; }
-.item.can-buy .item-info { color: var(--cyan); }
 .item-top { display: flex; justify-content: space-between; font-size: 15px; }
-.item-info { font-size: 12px; }
+.item-bottom { display: flex; justify-content: space-between; font-size: 13px; }
+.price { color: var(--cyan); font-weight: bold; font-size: 15px; }
+.rate { color: var(--dim); }
+.item:not(.can-buy) .item-top,
+.item:not(.can-buy) .rate { opacity: .35; }
+.item:not(.can-buy) .price { color: #ff3df2; }
+.item.can-buy { border-color: var(--green); box-shadow: 0 0 12px var(--glow); cursor: pointer; }
+.item.can-buy:hover { transform: translateY(-2px); }
+
+/* buttons */
+.btns { display: flex; gap: 8px; }
+#snd-btn { font-family: inherit; font-size: 11px; letter-spacing: 1px; }
+#snd-btn.off { opacity: .4; text-decoration: line-through; }
+
+/* background rain + see-through panels */
+#rain { position: fixed; inset: 0; z-index: -1; opacity: .35; }
+.panel { background: rgba(0, 10, 3, .8); }
+
+/* click effects */
+.bit {
+  position: absolute; pointer-events: none; color: var(--green);
+  animation: bit .5s ease-out forwards;
+}
+@keyframes bit {
+  from { opacity: 1; transform: translate(-50%, -50%); }
+  to   { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); }
+}
+.laptop.glitch { animation: glitch .16s steps(2) 1; }
+@keyframes glitch {
+  0%   { transform: translate(-3px, 1px) skewX(2deg);
+         filter: drop-shadow(4px 0 #ff3df2) drop-shadow(-4px 0 #00f0ff); }
+  50%  { transform: translate(3px, -1px) skewX(-2deg);
+         filter: drop-shadow(-4px 0 #ff3df2) drop-shadow(4px 0 #00f0ff); }
+  100% { transform: none; }
+}
+
+/* logo glitches now and then */
+.logo { animation: logoglitch 6s infinite; }
+@keyframes logoglitch {
+  0%, 92%, 100% { transform: none; }
+  94% { transform: translateX(-3px); text-shadow: 3px 0 #ff3df2, -3px 0 #00f0ff; }
+  96% { transform: translateX(3px); }
+}
+.item:hover { transform: translateY(-2px); border-color: var(--green); }
+.item.can-buy .item-info { color: var(--cyan); }

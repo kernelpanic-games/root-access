@@ -7,18 +7,22 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <canvas id="rain"></canvas>
   <header class="topbar">
     <h1 class="logo">ROOT_ACCESS</h1>
     <div class="stats">
       <span><b id="data">0</b> data</span>
       <span><b id="dps">0</b>/s</span>
     </div>
-    <button id="shop-btn" class="shop-btn" aria-label="Open shop">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>
-      </svg>
-      <span class="badge" id="shop-badge"></span>
-    </button>
+    <div class="btns">
+      <button id="snd-btn" class="shop-btn" aria-label="Toggle sound">SND</button>
+      <button id="shop-btn" class="shop-btn" aria-label="Open shop">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>
+        </svg>
+        <span class="badge" id="shop-badge"></span>
+      </button>
+    </div>
   </header>
 
   <main class="layout">
@@ -72,6 +76,7 @@
     </div>
   </div>
 
+  <script src="fx.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

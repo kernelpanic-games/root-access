@@ -44,11 +44,17 @@ function floatText(text, x, y) {
   el.addEventListener('animationend', () => el.remove());
 }
 
-document.getElementById('laptop').addEventListener('click', e => {
+const laptopEl = document.getElementById('laptop');
+laptopEl.addEventListener('click', e => {
   state.data += state.clickValue;
   render();
   const r = center.getBoundingClientRect();
-  floatText('+' + state.clickValue, e.clientX - r.left, e.clientY - r.top);
+  const x = e.clientX - r.left;
+  const y = e.clientY - r.top;
+  floatText('+' + state.clickValue, x, y);
+  fx.click();
+  fx.burst(center, x, y);
+  fx.glitch(laptopEl);
 });
 
 render();
@@ -66,10 +72,11 @@ function recalcDps() {
 
 function buy(item) {
   const c = cost(item);
-  if (state.data < c) return;
+  if (state.data < c) { fx.error(); return; }
   state.data -= c;
   state.owned[item.id]++;
   recalcDps();
+  fx.buy();
   render();
 }
 
@@ -80,7 +87,7 @@ function buildShop() {
     btn.className = 'item';
     btn.innerHTML = `
       <span class="item-top"><span>${item.name}</span><span class="owned"></span></span>
-      <span class="item-info"></span>`;
+      <span class="item-bottom"><span class="price"></span><span class="rate"></span></span>`;
     btn.onclick = () => buy(item);
     list.appendChild(btn);
     itemEls[item.id] = btn;
@@ -96,8 +103,8 @@ function updateShop() {
     const c = cost(item);
     btn.classList.toggle('can-buy', state.data >= c);
     btn.querySelector('.owned').textContent = 'x' + state.owned[item.id];
-    btn.querySelector('.item-info').textContent =
-      c.toLocaleString() + ' data  |  +' + item.dps + '/s each';
+    btn.querySelector('.price').textContent = c.toLocaleString() + ' data';
+    btn.querySelector('.rate').textContent = '+' + item.dps + '/s each';
   });
 }
 

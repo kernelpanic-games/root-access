@@ -1,0 +1,148 @@
+// ---- sound ----
+const fx = (() => {
+  let ctx = null;
+  let muted = false;
+  let humGain = null;
+
+  function ensure() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      startHum();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function tone(freq, dur, type, vol, endFreq) {
+    if (muted) return;
+    const c = ensure();
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, c.currentTime);
+    if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, c.currentTime + dur);
+    g.gain.setValueAtTime(vol, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+    o.connect(g).connect(c.destination);
+    o.start();
+    o.stop(c.currentTime + dur);
+  }
+
+  function noise(dur, vol, freq) {
+    if (muted) return;
+    const c = ensure();
+    const len = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = freq;
+    const g = c.createGain();
+    g.gain.setValueAtTime(vol, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+    src.connect(f).connect(g).connect(c.destination);
+    src.start();
+  }
+
+  function startHum() {
+    const len = ctx.sampleRate * 2;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 220;
+    humGain = ctx.createGain();
+    humGain.gain.value = muted ? 0 : 0.04;
+    src.connect(f).connect(humGain).connect(ctx.destination);
+    src.start();
+  }
+
+  return {
+    unlock: ensure,
+    click() {
+      noise(0.05, 0.25, 2500 + Math.random() * 1500);
+      tone(500 + Math.random() * 200, 0.06, 'square', 0.04, 300);
+    },
+    buy() {
+      tone(440, 0.12, 'square', 0.06, 880);
+      setTimeout(() => tone(880, 0.12, 'square', 0.05, 1320), 90);
+    },
+    error() { tone(120, 0.15, 'sawtooth', 0.06); },
+    toggle() {
+      muted = !muted;
+      if (humGain) humGain.gain.value = muted ? 0 : 0.04;
+      return !muted;   // true = sound on
+    },
+    burst(parent, x, y) {
+      const chars = '01{}<>/;$#';
+      for (let i = 0; i < 6; i++) {
+        const s = document.createElement('span');
+        s.className = 'bit';
+        s.textContent = chars[Math.floor(Math.random() * chars.length)];
+        s.style.left = x + 'px';
+        s.style.top = y + 'px';
+        const a = Math.random() * Math.PI * 2;
+        const r = 40 + Math.random() * 40;
+        s.style.setProperty('--dx', Math.cos(a) * r + 'px');
+        s.style.setProperty('--dy', Math.sin(a) * r + 'px');
+        parent.appendChild(s);
+        s.addEventListener('animationend', () => s.remove());
+      }
+    },
+    glitch(el) {
+      el.classList.remove('glitch');
+      void el.getBoundingClientRect();   // restart the animation
+      el.classList.add('glitch');
+    },
+  };
+})();
+
+document.addEventListener('pointerdown', () => fx.unlock(), { once: true });
+
+const sndBtn = document.getElementById('snd-btn');
+sndBtn.addEventListener('click', () => {
+  sndBtn.classList.toggle('off', !fx.toggle());
+});
+
+// ---- falling code background ----
+(function rain() {
+  const cv = document.getElementById('rain');
+  const g = cv.getContext('2d');
+  const chars = '01{}<>/\\;=$#ABCDEF';
+  const size = 16;
+  let cols, drops;
+
+  function resize() {
+    cv.width = innerWidth;
+    cv.height = innerHeight;
+    cols = Math.floor(cv.width / size);
+    drops = Array.from({ length: cols }, () => Math.random() * -50);
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  let last = 0;
+  function draw(t) {
+    requestAnimationFrame(draw);
+    if (t - last < 50) return;          // ~20 fps is plenty
+    last = t;
+    g.fillStyle = 'rgba(0, 0, 0, 0.12)';
+    g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = '#39ff7a';
+    g.font = size + 'px monospace';
+    for (let i = 0; i < cols; i++) {
+      const ch = chars[Math.floor(Math.random() * chars.length)];
+      g.fillText(ch, i * size, drops[i] * size);
+      if (drops[i] * size > cv.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  requestAnimationFrame(draw);
+})();
