@@ -1,7 +1,95 @@
-body {
-  background: #050805;
-  color: #00ff66;
-  font-family: 'Courier New', monospace;
-  text-align: center;
-  padding-top: 20vh;
+:root {
+  --bg: #050805; --panel: #0a110c; --line: #1f3d2a;
+  --green: #00ff66; --dim: #3f8f5f; --cyan: #00e5ff;
 }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--green);
+  font-family: 'Courier New', monospace;
+  display: flex; flex-direction: column;
+}
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line);
+}
+.logo { margin: 0; font-size: 22px; letter-spacing: 3px; }
+.stats { display: flex; gap: 16px; color: #7dffb0; }
+
+.shop-btn {
+  position: relative; width: 44px; height: 44px; display: grid; place-items: center;
+  background: var(--panel); color: var(--green);
+  border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+  transition: transform .15s, border-color .15s;
+}
+.shop-btn:hover { transform: translateY(-2px); border-color: var(--green); }
+.badge {
+  position: absolute; top: -4px; right: -4px; width: 10px; height: 10px;
+  border-radius: 50%; background: #ff3df2; display: none;
+}
+
+.layout {
+  flex: 1; min-height: 0; display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr; gap: 16px; padding: 16px 20px;
+}
+.panel {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 14px; display: flex; flex-direction: column;
+  transition: border-color .2s;
+}
+.panel:hover { border-color: var(--dim); }
+.panel h2 {
+  margin: 0 0 10px; font-size: 12px; font-weight: normal;
+  color: var(--dim); letter-spacing: 2px; text-transform: uppercase;
+}
+.muted { color: var(--dim); font-size: 13px; }
+.cyan { color: var(--cyan); }
+
+.target { border: 1px solid var(--line); border-radius: 6px; padding: 10px; margin-bottom: 10px; font-size: 13px; }
+.target-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.bar { height: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; margin-bottom: 6px; }
+.bar-fill { width: 0%; height: 100%; background: var(--green); border-radius: 4px; }
+.log { flex: 1; min-height: 0; overflow: hidden; font-size: 13px; line-height: 1.7; }
+.term-in {
+  width: 100%; height: 34px; padding: 0 10px; margin-top: 10px;
+  background: var(--bg); color: var(--green); font-family: inherit;
+  border: 1px solid var(--line); border-radius: 6px;
+}
+.term-in:focus { outline: none; border-color: var(--green); }
+
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.laptop { width: 100%; max-width: 380px; cursor: pointer; transition: transform .1s; }
+.laptop:hover { transform: translateY(-4px); }
+.laptop:active { transform: scale(.96); }
+.hint { color: var(--dim); font-size: 13px; }
+
+.modal {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, .75);
+  display: grid; place-items: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.modal.open { opacity: 1; pointer-events: auto; }
+.modal-box {
+  width: min(520px, 92vw); max-height: 80vh; overflow: auto;
+  background: var(--panel); border: 1px solid var(--green);
+  border-radius: 12px; padding: 16px;
+  transform: translateY(16px) scale(.97); transition: transform .2s;
+}
+.modal.open .modal-box { transform: none; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.tabs { display: flex; gap: 8px; }
+.tab, .close {
+  background: none; color: var(--dim); border: 1px solid var(--line);
+  padding: 6px 12px; border-radius: 6px; cursor: pointer;
+  font-family: inherit; transition: color .15s, border-color .15s;
+}
+.tab:hover, .tab.active, .close:hover { color: var(--green); border-color: var(--green); }
+
+@media (max-width: 800px) {
+  html, body { height: auto; min-height: 100%; }
+  .layout { grid-template-columns: 1fr; }
+  .center { order: -1; }
+  .log { min-height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
