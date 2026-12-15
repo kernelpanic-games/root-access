@@ -15,3 +15,32 @@ document.querySelectorAll('.tab').forEach(tab => {
       : 'click upgrades coming soon';
   };
 });
+
+// ---- game state ----
+const state = { data: 0, clickValue: 1 };
+
+const dataEl = document.getElementById('data');
+const center = document.querySelector('.center');
+
+function render() {
+  dataEl.textContent = Math.floor(state.data).toLocaleString();
+}
+
+function floatText(text, x, y) {
+  const el = document.createElement('span');
+  el.className = 'float';
+  el.textContent = text;
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  center.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+}
+
+document.getElementById('laptop').addEventListener('click', e => {
+  state.data += state.clickValue;
+  render();
+  const r = center.getBoundingClientRect();
+  floatText('+' + state.clickValue, e.clientX - r.left, e.clientY - r.top);
+});
+
+render();

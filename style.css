@@ -93,3 +93,28 @@ body {
   .log { min-height: 120px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* no highlighting + clean tapping on the clicker area */
+.center {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.laptop {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* floating +N when you click */
+.float {
+  position: absolute;
+  pointer-events: none;
+  color: var(--cyan);
+  font-weight: bold;
+  transform: translate(-50%, -50%);
+  animation: floatup .8s ease-out forwards;
+}
+@keyframes floatup {
+  from { opacity: 1; transform: translate(-50%, -50%); }
+  to   { opacity: 0; transform: translate(-50%, -140px); }
+}
