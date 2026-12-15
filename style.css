@@ -200,3 +200,5 @@ body::after {
 }
 .item:hover { transform: translateY(-2px); border-color: var(--green); }
 .item.can-buy .item-info { color: var(--cyan); }
+.bit { font-size: 11px; color: var(--dim); }
+.float { font-size: 22px; z-index: 2; text-shadow: 0 0 8px var(--cyan); }

@@ -81,15 +81,15 @@ const fx = (() => {
       return !muted;   // true = sound on
     },
     burst(parent, x, y) {
-      const chars = '01{}<>/;$#';
-      for (let i = 0; i < 6; i++) {
+      const chars = '{}<>/;$#';
+      for (let i = 0; i < 4; i++) {
         const s = document.createElement('span');
         s.className = 'bit';
         s.textContent = chars[Math.floor(Math.random() * chars.length)];
         s.style.left = x + 'px';
         s.style.top = y + 'px';
         const a = Math.random() * Math.PI * 2;
-        const r = 40 + Math.random() * 40;
+        const r = 25 + Math.random() * 30;
         s.style.setProperty('--dx', Math.cos(a) * r + 'px');
         s.style.setProperty('--dy', Math.sin(a) * r + 'px');
         parent.appendChild(s);
