@@ -17,13 +17,13 @@ document.querySelectorAll('.tab').forEach(tab => {
 
 // ---- game state ----
 const ITEMS = [
-  { id: 'kiddie',  name: 'Script kiddie',  baseCost: 15,       dps: 0.1 },
-  { id: 'hacker',  name: 'Hacker',         baseCost: 100,      dps: 1 },
-  { id: 'botnet',  name: 'Botnet',         baseCost: 1100,     dps: 8 },
-  { id: 'ai',      name: 'AI cracker',     baseCost: 12000,    dps: 47 },
-  { id: 'leak',    name: 'Database leak',  baseCost: 130000,   dps: 260 },
-  { id: 'quantum', name: 'Quantum rig',    baseCost: 1400000,  dps: 1400 },
-  { id: 'agi',     name: 'Rogue AGI',      baseCost: 20000000, dps: 7800 },
+  { id: 'kiddie',  name: 'Script kiddie',  baseCost: 15,       dps: 1 },
+  { id: 'hacker',  name: 'Hacker',         baseCost: 150,      dps: 6 },
+  { id: 'botnet',  name: 'Botnet',         baseCost: 1500,     dps: 40 },
+  { id: 'ai',      name: 'AI cracker',     baseCost: 15000,    dps: 250 },
+  { id: 'leak',    name: 'Database leak',  baseCost: 150000,   dps: 1600 },
+  { id: 'quantum', name: 'Quantum rig',    baseCost: 1500000,  dps: 10000 },
+  { id: 'agi',     name: 'Rogue AGI',      baseCost: 15000000, dps: 65000 },
 ];
 
 const state = { data: 0, clickValue: 1, dps: 0, owned: {}, seen: {} };
