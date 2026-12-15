@@ -10,14 +10,19 @@ document.querySelectorAll('.tab').forEach(tab => {
   tab.onclick = () => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
-    list.textContent = tab.dataset.tab === 'auto'
-      ? 'auto items coming soon'
-      : 'click upgrades coming soon';
+    if (tab.dataset.tab === 'auto') { buildShop(); updateShop(); }
+    else { list.textContent = 'click upgrades coming soon'; }
   };
 });
 
 // ---- game state ----
-const state = { data: 0, clickValue: 1, dps: 0 };
+const ITEMS = [
+  { id: 'kiddie', name: 'Script kiddie', baseCost: 15,  dps: 0.1 },
+  { id: 'hacker', name: 'Hacker',        baseCost: 100, dps: 1 },
+];
+
+const state = { data: 0, clickValue: 1, dps: 0, owned: {} };
+ITEMS.forEach(i => { state.owned[i.id] = 0; });
 
 const dataEl = document.getElementById('data');
 const dpsEl = document.getElementById('dps');
@@ -26,6 +31,7 @@ const center = document.querySelector('.center');
 function render() {
   dataEl.textContent = Math.floor(state.data).toLocaleString();
   dpsEl.textContent = state.dps.toLocaleString(undefined, { maximumFractionDigits: 1 });
+  updateShop();
 }
 
 function floatText(text, x, y) {
@@ -46,6 +52,56 @@ document.getElementById('laptop').addEventListener('click', e => {
 });
 
 render();
+
+// ---- shop ----
+const itemEls = {};
+
+function cost(item) {
+  return Math.ceil(item.baseCost * Math.pow(1.15, state.owned[item.id]));
+}
+
+function recalcDps() {
+  state.dps = ITEMS.reduce((sum, i) => sum + i.dps * state.owned[i.id], 0);
+}
+
+function buy(item) {
+  const c = cost(item);
+  if (state.data < c) return;
+  state.data -= c;
+  state.owned[item.id]++;
+  recalcDps();
+  render();
+}
+
+function buildShop() {
+  list.innerHTML = '';
+  ITEMS.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'item';
+    btn.innerHTML = `
+      <span class="item-top"><span>${item.name}</span><span class="owned"></span></span>
+      <span class="item-info"></span>`;
+    btn.onclick = () => buy(item);
+    list.appendChild(btn);
+    itemEls[item.id] = btn;
+  });
+}
+
+function updateShop() {
+  document.getElementById('shop-badge').style.display =
+    ITEMS.some(i => state.data >= cost(i)) ? 'block' : 'none';
+  ITEMS.forEach(item => {
+    const btn = itemEls[item.id];
+    if (!btn) return;
+    const c = cost(item);
+    btn.classList.toggle('can-buy', state.data >= c);
+    btn.querySelector('.owned').textContent = 'x' + state.owned[item.id];
+    btn.querySelector('.item-info').textContent =
+      c.toLocaleString() + ' data  |  +' + item.dps + '/s each';
+  });
+}
+
+buildShop();
 
 // ---- game loop ----
 let last = performance.now();

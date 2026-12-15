@@ -144,3 +144,17 @@ body::after {
   content: ""; position: fixed; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0, rgba(0,0,0,.18) 1px, transparent 1px, transparent 3px);
 }
+
+.item {
+  display: flex; flex-direction: column; gap: 4px; width: 100%;
+  text-align: left; background: var(--bg); color: var(--dim);
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 12px; margin-bottom: 8px; font-family: inherit;
+  cursor: not-allowed;
+  transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.item:hover { transform: translateY(-2px); border-color: var(--green); }
+.item.can-buy { color: var(--green); box-shadow: 0 0 12px var(--glow); cursor: pointer; }
+.item.can-buy .item-info { color: var(--cyan); }
+.item-top { display: flex; justify-content: space-between; font-size: 15px; }
+.item-info { font-size: 12px; }
