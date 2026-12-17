@@ -31,10 +31,29 @@ const UPGRADES = [
   { id: 'rootkit',  name: 'Root kit',            cost: 5000000, desc: 'Clicks give +30% of Data/sec', pct: 0.30 },
 ];
 
+const ACHIEVEMENTS = [
+  { id: 'first',     name: 'First blood',       desc: 'Click the laptop once',            test: () => state.clicks >= 1 },
+  { id: 'hello',     name: 'Hello, world',      desc: 'Buy your first item',              test: () => ITEMS.some(i => state.owned[i.id] > 0) },
+  { id: 'clicks100', name: 'Carpal tunnel',     desc: 'Click 100 times',                  test: () => state.clicks >= 100 },
+  { id: 'clicks1k',  name: 'Mouse destroyer',   desc: 'Click 1,000 times',                test: () => state.clicks >= 1000 },
+  { id: 'kilo',      name: 'Kilobyte club',     desc: 'Hold 1K data',                     test: () => state.data >= 1e3 },
+  { id: 'mega',      name: 'Megabyte',          desc: 'Hold 1M data',                     test: () => state.data >= 1e6 },
+  { id: 'giga',      name: 'Gigabyte',          desc: 'Hold 1B data',                     test: () => state.data >= 1e9 },
+  { id: 'skids',     name: 'Skid army',         desc: 'Own 10 Script kiddies',            test: () => state.owned.kiddie >= 10 },
+  { id: 'variety',   name: 'Full stack',        desc: 'Own at least one of every item',   test: () => ITEMS.every(i => state.owned[i.id] > 0) },
+  { id: 'tinker',    name: 'Tinkerer',          desc: 'Buy 3 click upgrades',             test: () => UPGRADES.filter(u => state.bought[u.id]).length >= 3 },
+  { id: 'oc',        name: 'Overclocked',       desc: 'Reach 100 data/sec',               test: () => state.dps >= 100 },
+  { id: 'dc',        name: 'Data center',       desc: 'Reach 10K data/sec',               test: () => state.dps >= 1e4 },
+  { id: 'agi',       name: 'It is alive',       desc: 'Buy a Rogue AGI',                  test: () => state.owned.agi >= 1 },
+];
+
 const state = {
-  data: 0, clickValue: 1, clickAdd: 0, clickPct: 0, dps: 0,
-  owned: {}, seen: {}, bought: {},
+  data: 0, clickValue: 1, clickAdd: 0, clickPct: 0, dps: 0, clicks: 0,
+  owned: {}, seen: {}, bought: {}, ach: {},
 };
+ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
+UPGRADES.forEach(u => { state.bought[u.id] = false; });
+ACHIEVEMENTS.forEach(a => { state.ach[a.id] = false; });
 ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
 UPGRADES.forEach(u => { state.bought[u.id] = false; });
 
@@ -66,6 +85,7 @@ function fmtRate(n) {
 }
 
 // ---- clicking ----
+state.clicks++;
 function clickGain() {
   return state.clickValue + state.clickAdd + state.clickPct * state.dps;
 }
@@ -75,6 +95,7 @@ function render() {
   dpsEl.textContent = fmtRate(state.dps);
   hintEl.textContent = 'click to hack  (+' + fmtRate(clickGain()) + ')';
   updateShop();
+  checkAch();
 }
 
 function floatText(text, x, y) {
@@ -194,7 +215,9 @@ function updateShop() {
   const canBuyUpgrade = UPGRADES.some(u => !state.bought[u.id] && state.data >= u.cost);
   document.getElementById('shop-badge').style.display =
     (canBuyItem || canBuyUpgrade) ? 'block' : 'none';
-  if (activeTab === 'auto') updateItems(); else updateUpgrades();
+  if (activeTab === 'auto') updateItems();
+  else if (activeTab === 'click') updateUpgrades();
+  else updateAch();
 }
 
 function showTab(name) {
@@ -203,8 +226,61 @@ function showTab(name) {
     t.classList.toggle('active', t.dataset.tab === name);
   });
   list.innerHTML = '';
-  if (name === 'auto') buildItems(); else buildUpgrades();
+  if (name === 'auto') buildItems();
+  else if (name === 'click') buildUpgrades();
+  else buildAch();
   updateShop();
+  updateTrophyTab();
+}
+
+// ---- trophies ----
+const achEls = {};
+
+function buildAch() {
+  ACHIEVEMENTS.forEach(a => {
+    const row = document.createElement('div');
+    row.className = 'ach-row';
+    row.innerHTML = `
+      <span class="top"><span>${a.name}</span><span class="state"></span></span>
+      <span class="desc">${a.desc}</span>`;
+    list.appendChild(row);
+    achEls[a.id] = row;
+  });
+}
+
+function updateAch() {
+  ACHIEVEMENTS.forEach(a => {
+    const row = achEls[a.id];
+    if (!row) return;
+    const done = state.ach[a.id];
+    row.classList.toggle('got', done);
+    row.querySelector('.state').textContent = done ? 'UNLOCKED' : 'locked';
+  });
+}
+
+function updateTrophyTab() {
+  const n = ACHIEVEMENTS.filter(a => state.ach[a.id]).length;
+  document.querySelector('[data-tab="ach"]').textContent = 'Trophies ' + n + '/' + ACHIEVEMENTS.length;
+}
+
+function unlockToast(a) {
+  fx.buy();
+  logLine('[+] trophy unlocked: ' + a.name);
+  const t = document.createElement('div');
+  t.className = 'toast ach';
+  t.textContent = 'TROPHY: ' + a.name;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 5000);
+}
+
+function checkAch() {
+  ACHIEVEMENTS.forEach(a => {
+    if (state.ach[a.id] || !a.test()) return;
+    state.ach[a.id] = true;
+    unlockToast(a);
+    updateTrophyTab();
+    if (activeTab === 'ach') updateAch();
+  });
 }
 
 function updateSetup() {
@@ -241,6 +317,8 @@ function makeSnapshot() {
     seen: state.seen,
     bought: state.bought,
     time: Date.now(),
+    clicks: state.clicks,
+    ach: state.ach,
   };
 }
 
@@ -254,6 +332,8 @@ function applySnapshot(s) {
   UPGRADES.forEach(u => {
     state.bought[u.id] = !!(s.bought && s.bought[u.id]);
   });
+  state.clicks = Number(s.clicks) || 0;
+  ACHIEVEMENTS.forEach(a => { state.ach[a.id] = !!(s.ach && s.ach[a.id]); });
 }
 
 function save() {
@@ -298,6 +378,8 @@ function importSave(code) {
 function resetGame() {
   ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
   UPGRADES.forEach(u => { state.bought[u.id] = false; });
+  state.clicks = 0;
+  ACHIEVEMENTS.forEach(a => { state.ach[a.id] = false; });
   state.data = 0;
   refreshAll();
 }

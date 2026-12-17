@@ -249,3 +249,14 @@ body::after {
 }
 .save-text:focus { outline: none; border-color: var(--green); }
 .save-actions { display: flex; gap: 8px; margin-bottom: 10px; }
+.toast.ach { top: 128px; }
+
+.ach-row {
+  display: flex; flex-direction: column; gap: 4px;
+  border: 1px solid #0d3a1c; border-radius: 8px;
+  padding: 10px 12px; margin-bottom: 8px; color: var(--dim);
+}
+.ach-row .top { display: flex; justify-content: space-between; font-size: 15px; }
+.ach-row .desc { font-size: 12px; }
+.ach-row.got { border-color: var(--green); color: var(--green); box-shadow: 0 0 12px var(--glow); }
+.ach-row.got .state { color: var(--cyan); }
