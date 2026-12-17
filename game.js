@@ -224,6 +224,8 @@ function updateSetup() {
 
 // ---- saving ----
 const SAVE_KEY = 'rootaccess_save_v1';
+const OFFLINE_CAP = 8 * 60 * 60;   // max seconds of offline earnings (8 hours)
+let savedTime = 0;
 
 function recalcAll() {
   recalcDps();
@@ -240,20 +242,16 @@ function save() {
     bought: state.bought,
     time: Date.now(),
   };
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
-    document.title = 'ROOT_ACCESS | saved ' + new Date().toLocaleTimeString();
-  } catch (e) {
-    document.title = 'ROOT_ACCESS | SAVE FAILED';
-  }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot)); } catch (e) {}
 }
 
 function load() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) { document.title = 'ROOT_ACCESS | no save found'; return; }
+    if (!raw) return;
     const s = JSON.parse(raw);
     state.data = Number(s.data) || 0;
+    savedTime = Number(s.time) || 0;
     ITEMS.forEach(i => {
       state.owned[i.id] = Number(s.owned && s.owned[i.id]) || 0;
       state.seen[i.id] = !!(s.seen && s.seen[i.id]);
@@ -261,18 +259,61 @@ function load() {
     UPGRADES.forEach(u => {
       state.bought[u.id] = !!(s.bought && s.bought[u.id]);
     });
-    document.title = 'ROOT_ACCESS | save loaded';
   } catch (e) {
-    document.title = 'ROOT_ACCESS | load error';
+    // broken or missing save: just start fresh
   }
 }
 
+// ---- terminal log + welcome back ----
+function logLine(text) {
+  const log = document.getElementById('log');
+  const row = document.createElement('div');
+  row.textContent = text;
+  log.appendChild(row);
+  while (log.children.length > 8) log.removeChild(log.firstChild);
+}
+
+function fmtTime(sec) {
+  sec = Math.floor(sec);
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  if (h > 0) return h + 'h ' + m + 'm';
+  if (m > 0) return m + 'm ' + (sec % 60) + 's';
+  return sec + 's';
+}
+
+function applyOffline(seconds) {
+  seconds = Math.min(Math.max(seconds, 0), OFFLINE_CAP);
+  if (seconds < 10 || state.dps <= 0) return;
+  const earned = state.dps * seconds;
+  state.data += earned;
+  const msg = 'welcome back. away ' + fmtTime(seconds) + ', earned +' + fmt(earned) + ' data';
+  logLine('[+] ' + msg);
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 5000);
+}
+
+// save often, and handle the tab being hidden then shown again
+let hiddenAt = 0;
 setInterval(save, 5000);
 window.addEventListener('beforeunload', save);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    hiddenAt = Date.now();
+    save();
+  } else if (hiddenAt) {
+    applyOffline((Date.now() - hiddenAt) / 1000);
+    hiddenAt = 0;
+    last = performance.now();   // stop the game loop counting that gap twice
+  }
+});
 
 load();
 recalcAll();
+if (savedTime) applyOffline((Date.now() - savedTime) / 1000);
 showTab('auto');
 updateSetup();
 render();
@@ -280,7 +321,7 @@ render();
 // ---- game loop ----
 let last = performance.now();
 function loop(now) {
-  const dt = (now - last) / 1000;   // seconds since last frame
+  const dt = Math.min((now - last) / 1000, 1);   // seconds since last frame (max 1)
   last = now;
   state.data += state.dps * dt;
   render();
