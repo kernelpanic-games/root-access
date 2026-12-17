@@ -7,12 +7,7 @@ modal.addEventListener('click', e => { if (e.target === modal) modal.classList.r
 document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
 
 document.querySelectorAll('.tab').forEach(tab => {
-  tab.onclick = () => {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    if (tab.dataset.tab === 'auto') { buildShop(); updateShop(); }
-    else { list.textContent = 'click upgrades coming soon'; }
-  };
+  tab.onclick = () => showTab(tab.dataset.tab);
 });
 
 // ---- game state ----
@@ -26,15 +21,59 @@ const ITEMS = [
   { id: 'agi',     name: 'Rogue AGI',      baseCost: 15000000, dps: 65000 },
 ];
 
-const state = { data: 0, clickValue: 1, dps: 0, owned: {}, seen: {} };
+const UPGRADES = [
+  { id: 'keyboard', name: 'Mechanical keyboard', cost: 100,     desc: 'Click +1',     add: 1 },
+  { id: 'monitors', name: 'Dual monitors',       cost: 500,     desc: 'Click +6',     add: 6 },
+  { id: 'distro',   name: 'Custom Linux distro', cost: 5000,    desc: 'Click +40',    add: 40 },
+  { id: 'zeroday',  name: 'Zero-day script',     cost: 25000,   desc: 'Clicks give +10% of Data/sec', pct: 0.10 },
+  { id: 'exploit',  name: 'Exploit kit',         cost: 100000,  desc: 'Click +400',   add: 400 },
+  { id: 'neural',   name: 'Neural interface',    cost: 1000000, desc: 'Click +2,500', add: 2500 },
+  { id: 'rootkit',  name: 'Root kit',            cost: 5000000, desc: 'Clicks give +30% of Data/sec', pct: 0.30 },
+];
+
+const state = {
+  data: 0, clickValue: 1, clickAdd: 0, clickPct: 0, dps: 0,
+  owned: {}, seen: {}, bought: {},
+};
 ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
+UPGRADES.forEach(u => { state.bought[u.id] = false; });
+
 const dataEl = document.getElementById('data');
 const dpsEl = document.getElementById('dps');
+const hintEl = document.querySelector('.hint');
 const center = document.querySelector('.center');
 
+// ---- number formatting ----
+const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi'];
+
+function fmt(n) {
+  if (n < 1000) return String(Math.floor(n));
+  let tier = Math.min(Math.floor(Math.log10(n) / 3), SUFFIXES.length - 1);
+  let scaled = n / Math.pow(1000, tier);
+  let text = scaled.toFixed(scaled < 10 ? 2 : scaled < 100 ? 1 : 0);
+  if (parseFloat(text) >= 1000 && tier < SUFFIXES.length - 1) {   // 999.9K -> 1M
+    tier++;
+    scaled = n / Math.pow(1000, tier);
+    text = scaled.toFixed(2);
+  }
+  if (text.includes('.')) text = text.replace(/\.?0+$/, '');      // 1.50 -> 1.5
+  return text + SUFFIXES[tier];
+}
+
+function fmtRate(n) {
+  if (n < 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
+  return fmt(n);
+}
+
+// ---- clicking ----
+function clickGain() {
+  return state.clickValue + state.clickAdd + state.clickPct * state.dps;
+}
+
 function render() {
-  dataEl.textContent = Math.floor(state.data).toLocaleString();
-  dpsEl.textContent = state.dps.toLocaleString(undefined, { maximumFractionDigits: 1 });
+  dataEl.textContent = fmt(state.data);
+  dpsEl.textContent = fmtRate(state.dps);
+  hintEl.textContent = 'click to hack  (+' + fmtRate(clickGain()) + ')';
   updateShop();
 }
 
@@ -50,24 +89,22 @@ function floatText(text, x, y) {
 
 const laptopEl = document.getElementById('laptop');
 laptopEl.addEventListener('click', e => {
-  state.data += state.clickValue;
+  const gain = clickGain();
+  state.data += gain;
   render();
   const r = center.getBoundingClientRect();
   const x = e.clientX - r.left;
   const y = e.clientY - r.top;
-  floatText('+' + state.clickValue, x, y);
+  floatText('+' + fmtRate(gain), x, y);
   fx.click();
   fx.burst(center, x, y);
   fx.glitch(laptopEl);
 });
 
-
 // ---- shop ----
 const itemEls = {};
-
-function fmtRate(n) {
-  return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
-}
+const upgradeEls = {};
+let activeTab = 'auto';
 
 function cost(item) {
   return Math.ceil(item.baseCost * Math.pow(1.15, state.owned[item.id]));
@@ -88,8 +125,18 @@ function buy(item) {
   render();
 }
 
-function buildShop() {
-  list.innerHTML = '';
+function buyUpgrade(u) {
+  if (state.bought[u.id]) return;
+  if (state.data < u.cost) { fx.error(); return; }
+  state.data -= u.cost;
+  state.bought[u.id] = true;
+  if (u.add) state.clickAdd += u.add;
+  if (u.pct) state.clickPct += u.pct;
+  fx.buy();
+  render();
+}
+
+function buildItems() {
   ITEMS.forEach(item => {
     const btn = document.createElement('button');
     btn.className = 'item';
@@ -102,23 +149,63 @@ function buildShop() {
   });
 }
 
-function updateShop() {
-  document.getElementById('shop-badge').style.display =
-    ITEMS.some(i => state.data >= cost(i)) ? 'block' : 'none';
+function buildUpgrades() {
+  UPGRADES.forEach(u => {
+    const btn = document.createElement('button');
+    btn.className = 'item';
+    btn.innerHTML = `
+      <span class="item-top"><span>${u.name}</span><span class="owned"></span></span>
+      <span class="item-bottom"><span class="price"></span><span class="rate">${u.desc}</span></span>`;
+    btn.onclick = () => buyUpgrade(u);
+    list.appendChild(btn);
+    upgradeEls[u.id] = btn;
+  });
+}
+
+function updateItems() {
   ITEMS.forEach(item => {
     const btn = itemEls[item.id];
     if (!btn) return;
     const c = cost(item);
-    // reveal an item once you're halfway to affording it
     if (!state.seen[item.id] && state.data >= item.baseCost * 0.5) state.seen[item.id] = true;
     const seen = state.seen[item.id];
     btn.classList.toggle('locked', !seen);
     btn.classList.toggle('can-buy', state.data >= c);
     btn.querySelector('.name').textContent = seen ? item.name : '???';
     btn.querySelector('.owned').textContent = 'x' + state.owned[item.id];
-    btn.querySelector('.price').textContent = c.toLocaleString() + ' data';
+    btn.querySelector('.price').textContent = fmt(c) + ' data';
     btn.querySelector('.rate').textContent = seen ? '+' + fmtRate(item.dps) + '/s each' : 'locked';
   });
+}
+
+function updateUpgrades() {
+  UPGRADES.forEach(u => {
+    const btn = upgradeEls[u.id];
+    if (!btn) return;
+    const done = state.bought[u.id];
+    btn.classList.toggle('done', done);
+    btn.classList.toggle('can-buy', !done && state.data >= u.cost);
+    btn.querySelector('.owned').textContent = done ? 'OWNED' : '';
+    btn.querySelector('.price').textContent = done ? '' : fmt(u.cost) + ' data';
+  });
+}
+
+function updateShop() {
+  const canBuyItem = ITEMS.some(i => state.data >= cost(i));
+  const canBuyUpgrade = UPGRADES.some(u => !state.bought[u.id] && state.data >= u.cost);
+  document.getElementById('shop-badge').style.display =
+    (canBuyItem || canBuyUpgrade) ? 'block' : 'none';
+  if (activeTab === 'auto') updateItems(); else updateUpgrades();
+}
+
+function showTab(name) {
+  activeTab = name;
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === name);
+  });
+  list.innerHTML = '';
+  if (name === 'auto') buildItems(); else buildUpgrades();
+  updateShop();
 }
 
 function updateSetup() {
@@ -136,7 +223,7 @@ function updateSetup() {
     </div>`).join('');
 }
 
-buildShop();
+showTab('auto');
 updateSetup();
 render();
 

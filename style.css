@@ -210,3 +210,7 @@ body::after {
 .setup-row span:nth-child(3) { text-align: right; }
 .item.locked { border-style: dashed; }
 .item.locked .name { letter-spacing: 3px; }
+.item.done { border-color: var(--line); }
+.item.done .item-top,
+.item.done .rate { opacity: 1; color: var(--dim); }
+.item.done .owned { color: var(--green); }
