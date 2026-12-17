@@ -130,8 +130,7 @@ function buyUpgrade(u) {
   if (state.data < u.cost) { fx.error(); return; }
   state.data -= u.cost;
   state.bought[u.id] = true;
-  if (u.add) state.clickAdd += u.add;
-  if (u.pct) state.clickPct += u.pct;
+  recalcAll();
   fx.buy();
   render();
 }
@@ -223,6 +222,51 @@ function updateSetup() {
     </div>`).join('');
 }
 
+// ---- saving ----
+const SAVE_KEY = 'rootaccess_save_v1';
+
+function recalcAll() {
+  recalcDps();
+  state.clickAdd = UPGRADES.reduce((s, u) => s + (state.bought[u.id] && u.add ? u.add : 0), 0);
+  state.clickPct = UPGRADES.reduce((s, u) => s + (state.bought[u.id] && u.pct ? u.pct : 0), 0);
+}
+
+function save() {
+  const snapshot = {
+    v: 1,
+    data: state.data,
+    owned: state.owned,
+    seen: state.seen,
+    bought: state.bought,
+    time: Date.now(),
+  };
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot)); } catch (e) {}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    state.data = Number(s.data) || 0;
+    ITEMS.forEach(i => {
+      state.owned[i.id] = Number(s.owned && s.owned[i.id]) || 0;
+      state.seen[i.id] = !!(s.seen && s.seen[i.id]);
+    });
+    UPGRADES.forEach(u => {
+      state.bought[u.id] = !!(s.bought && s.bought[u.id]);
+    });
+  } catch (e) {
+    // broken or missing save: just start fresh
+  }
+}
+
+setInterval(save, 5000);
+window.addEventListener('beforeunload', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+
+load();
+recalcAll();
 showTab('auto');
 updateSetup();
 render();
