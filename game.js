@@ -233,8 +233,8 @@ function recalcAll() {
   state.clickPct = UPGRADES.reduce((s, u) => s + (state.bought[u.id] && u.pct ? u.pct : 0), 0);
 }
 
-function save() {
-  const snapshot = {
+function makeSnapshot() {
+  return {
     v: 1,
     data: state.data,
     owned: state.owned,
@@ -242,27 +242,122 @@ function save() {
     bought: state.bought,
     time: Date.now(),
   };
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot)); } catch (e) {}
+}
+
+function applySnapshot(s) {
+  state.data = Number(s.data) || 0;
+  savedTime = Number(s.time) || 0;
+  ITEMS.forEach(i => {
+    state.owned[i.id] = Number(s.owned && s.owned[i.id]) || 0;
+    state.seen[i.id] = !!(s.seen && s.seen[i.id]);
+  });
+  UPGRADES.forEach(u => {
+    state.bought[u.id] = !!(s.bought && s.bought[u.id]);
+  });
+}
+
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(makeSnapshot())); } catch (e) {}
 }
 
 function load() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return;
-    const s = JSON.parse(raw);
-    state.data = Number(s.data) || 0;
-    savedTime = Number(s.time) || 0;
-    ITEMS.forEach(i => {
-      state.owned[i.id] = Number(s.owned && s.owned[i.id]) || 0;
-      state.seen[i.id] = !!(s.seen && s.seen[i.id]);
-    });
-    UPGRADES.forEach(u => {
-      state.bought[u.id] = !!(s.bought && s.bought[u.id]);
-    });
+    if (raw) applySnapshot(JSON.parse(raw));
   } catch (e) {
     // broken or missing save: just start fresh
   }
 }
+
+function refreshAll() {
+  recalcAll();
+  save();
+  showTab(activeTab);
+  updateSetup();
+  render();
+}
+
+function exportSave() {
+  return 'RA1:' + btoa(JSON.stringify(makeSnapshot()));
+}
+
+function importSave(code) {
+  try {
+    code = code.trim();
+    if (!code.startsWith('RA1:')) return false;
+    const s = JSON.parse(atob(code.slice(4)));
+    if (!s || typeof s !== 'object') return false;
+    applySnapshot(s);
+    refreshAll();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function resetGame() {
+  ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
+  UPGRADES.forEach(u => { state.bought[u.id] = false; });
+  state.data = 0;
+  refreshAll();
+}
+
+// ---- save popup ----
+const saveModal = document.getElementById('save-modal');
+const saveText = document.getElementById('save-text');
+const saveMsg = document.getElementById('save-msg');
+const resetBtn = document.getElementById('reset-btn');
+let resetTimer = null;
+
+function disarmReset() {
+  clearTimeout(resetTimer);
+  resetBtn.classList.remove('armed');
+  resetBtn.textContent = 'Reset';
+}
+
+function closeSaveModal() {
+  saveModal.classList.remove('open');
+  disarmReset();
+}
+
+document.getElementById('save-btn').onclick = () => {
+  saveText.value = '';
+  saveMsg.textContent = '';
+  saveModal.classList.add('open');
+};
+document.getElementById('save-close').onclick = closeSaveModal;
+saveModal.addEventListener('click', e => { if (e.target === saveModal) closeSaveModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSaveModal(); });
+
+document.getElementById('export-btn').onclick = () => {
+  const code = exportSave();
+  saveText.value = code;
+  saveText.select();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(
+      () => { saveMsg.textContent = 'save code copied. keep it somewhere safe.'; },
+      () => { saveMsg.textContent = 'copy the code from the box above.'; }
+    );
+  } else {
+    saveMsg.textContent = 'copy the code from the box above.';
+  }
+};
+
+document.getElementById('import-btn').onclick = () => {
+  saveMsg.textContent = importSave(saveText.value) ? 'save imported.' : 'that code is not valid.';
+};
+
+resetBtn.onclick = () => {
+  if (!resetBtn.classList.contains('armed')) {
+    resetBtn.classList.add('armed');
+    resetBtn.textContent = 'Click again to wipe';
+    resetTimer = setTimeout(disarmReset, 4000);
+    return;
+  }
+  disarmReset();
+  resetGame();
+  saveMsg.textContent = 'progress wiped.';
+};
 
 // ---- terminal log + welcome back ----
 function logLine(text) {

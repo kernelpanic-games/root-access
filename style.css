@@ -232,3 +232,20 @@ body::after {
   85%  { opacity: 1; }
   100% { opacity: 0; }
 }
+#save-btn { font-family: inherit; font-size: 11px; letter-spacing: 1px; }
+
+.btn {
+  background: none; color: var(--dim); border: 1px solid var(--line);
+  padding: 6px 14px; border-radius: 6px; cursor: pointer; font-family: inherit;
+  transition: color .15s, border-color .15s;
+}
+.btn:hover { color: var(--green); border-color: var(--green); }
+.btn.danger:hover, .btn.danger.armed { color: #ff3df2; border-color: #ff3df2; }
+
+.save-text {
+  width: 100%; height: 110px; margin: 10px 0; padding: 8px; resize: none;
+  background: var(--bg); color: var(--green); font-family: inherit; font-size: 12px;
+  border: 1px solid var(--line); border-radius: 6px;
+}
+.save-text:focus { outline: none; border-color: var(--green); }
+.save-actions { display: flex; gap: 8px; margin-bottom: 10px; }
