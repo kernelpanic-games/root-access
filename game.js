@@ -45,12 +45,24 @@ const ACHIEVEMENTS = [
   { id: 'oc',        name: 'Overclocked',       desc: 'Reach 100 data/sec',               test: () => state.dps >= 100 },
   { id: 'dc',        name: 'Data center',       desc: 'Reach 10K data/sec',               test: () => state.dps >= 1e4 },
   { id: 'agi',       name: 'It is alive',       desc: 'Buy a Rogue AGI',                  test: () => state.owned.agi >= 1 },
+    { id: 'wipe', name: 'Fresh install', desc: 'Wipe & rebuild for the first time', test: () => state.prestiges >= 1 },
 ];
 
 const state = {
   data: 0, clickValue: 1, clickAdd: 0, clickPct: 0, dps: 0, clicks: 0,
+  run: 0, total: 0, keys: 0, prestiges: 0,
   owned: {}, seen: {}, bought: {}, ach: {},
 };
+ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
+UPGRADES.forEach(u => { state.bought[u.id] = false; });
+ACHIEVEMENTS.forEach(a => { state.ach[a.id] = false; });
+
+// ---- prestige math ----
+const KEY_BONUS = 0.02;   // +2% income per root key
+
+function mult() { return 1 + KEY_BONUS * state.keys; }
+function keysGain() { return Math.floor(Math.sqrt(state.run / 1e6)); }
+function earn(n) { state.data += n; state.run += n; state.total += n; }
 ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
 UPGRADES.forEach(u => { state.bought[u.id] = false; });
 ACHIEVEMENTS.forEach(a => { state.ach[a.id] = false; });
@@ -85,9 +97,8 @@ function fmtRate(n) {
 }
 
 // ---- clicking ----
-state.clicks++;
 function clickGain() {
-  return state.clickValue + state.clickAdd + state.clickPct * state.dps;
+  return (state.clickValue + state.clickAdd) * mult() + state.clickPct * state.dps;
 }
 
 function render() {
@@ -96,6 +107,7 @@ function render() {
   hintEl.textContent = 'click to hack  (+' + fmtRate(clickGain()) + ')';
   updateShop();
   checkAch();
+  updatePrestige();
 }
 
 function floatText(text, x, y) {
@@ -110,8 +122,9 @@ function floatText(text, x, y) {
 
 const laptopEl = document.getElementById('laptop');
 laptopEl.addEventListener('click', e => {
+  state.clicks++;
   const gain = clickGain();
-  state.data += gain;
+  earn(gain);
   render();
   const r = center.getBoundingClientRect();
   const x = e.clientX - r.left;
@@ -132,7 +145,7 @@ function cost(item) {
 }
 
 function recalcDps() {
-  state.dps = ITEMS.reduce((sum, i) => sum + i.dps * state.owned[i.id], 0);
+  state.dps = ITEMS.reduce((sum, i) => sum + i.dps * state.owned[i.id], 0) * mult();
 }
 
 function buy(item) {
@@ -194,7 +207,7 @@ function updateItems() {
     btn.querySelector('.name').textContent = seen ? item.name : '???';
     btn.querySelector('.owned').textContent = 'x' + state.owned[item.id];
     btn.querySelector('.price').textContent = fmt(c) + ' data';
-    btn.querySelector('.rate').textContent = seen ? '+' + fmtRate(item.dps) + '/s each' : 'locked';
+    btn.querySelector('.rate').textContent = seen ? '+' + fmtRate(item.dps * mult()) + '/s each' : 'locked';
   });
 }
 
@@ -294,7 +307,7 @@ function updateSetup() {
     <div class="setup-row">
       <span>${i.name}</span>
       <span>x${state.owned[i.id]}</span>
-      <span class="rate">+${fmtRate(i.dps * state.owned[i.id])}/s</span>
+      <span class="rate">+${fmtRate(i.dps * state.owned[i.id] * mult())}/s</span>
     </div>`).join('');
 }
 
@@ -319,6 +332,10 @@ function makeSnapshot() {
     time: Date.now(),
     clicks: state.clicks,
     ach: state.ach,
+    run: state.run,
+    total: state.total,
+    keys: state.keys,
+    prestiges: state.prestiges,
   };
 }
 
@@ -334,6 +351,10 @@ function applySnapshot(s) {
   });
   state.clicks = Number(s.clicks) || 0;
   ACHIEVEMENTS.forEach(a => { state.ach[a.id] = !!(s.ach && s.ach[a.id]); });
+  state.run = Number(s.run) || 0;
+  state.total = Number(s.total) || 0;
+  state.keys = Number(s.keys) || 0;
+  state.prestiges = Number(s.prestiges) || 0;
 }
 
 function save() {
@@ -380,6 +401,10 @@ function resetGame() {
   UPGRADES.forEach(u => { state.bought[u.id] = false; });
   state.clicks = 0;
   ACHIEVEMENTS.forEach(a => { state.ach[a.id] = false; });
+  state.run = 0;
+  state.total = 0;
+  state.keys = 0;
+  state.prestiges = 0;
   state.data = 0;
   refreshAll();
 }
@@ -463,7 +488,7 @@ function applyOffline(seconds) {
   seconds = Math.min(Math.max(seconds, 0), OFFLINE_CAP);
   if (seconds < 10 || state.dps <= 0) return;
   const earned = state.dps * seconds;
-  state.data += earned;
+  earn(earned);
   const msg = 'welcome back. away ' + fmtTime(seconds) + ', earned +' + fmt(earned) + ' data';
   logLine('[+] ' + msg);
   const toast = document.createElement('div');
@@ -488,6 +513,53 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+// ---- prestige ----
+const prestigeBtn = document.getElementById('prestige-btn');
+const keysLine = document.getElementById('keys-line');
+let prestigeTimer = null;
+
+function updatePrestige() {
+  const gain = keysGain();
+  keysLine.textContent = 'root keys: ' + fmt(state.keys) + '  (+' + Math.round(state.keys * KEY_BONUS * 100) + '% income)';
+  prestigeBtn.disabled = gain < 1;
+  if (!prestigeBtn.classList.contains('armed')) {
+    prestigeBtn.textContent = gain < 1
+      ? 'Wipe & rebuild (earn 1M first)'
+      : 'Wipe & rebuild (+' + fmt(gain) + ' keys)';
+  }
+}
+
+function disarmPrestige() {
+  clearTimeout(prestigeTimer);
+  prestigeBtn.classList.remove('armed');
+}
+
+function prestige() {
+  const gain = keysGain();
+  if (gain < 1) return;
+  state.keys += gain;
+  state.prestiges++;
+  state.data = 0;
+  state.run = 0;
+  ITEMS.forEach(i => { state.owned[i.id] = 0; });
+  UPGRADES.forEach(u => { state.bought[u.id] = false; });
+  refreshAll();
+  logLine('[*] system wiped. +' + fmt(gain) + ' root keys');
+  fx.buy();
+}
+
+prestigeBtn.onclick = () => {
+  if (keysGain() < 1) return;
+  if (!prestigeBtn.classList.contains('armed')) {
+    prestigeBtn.classList.add('armed');
+    prestigeBtn.textContent = 'Click again to confirm';
+    prestigeTimer = setTimeout(disarmPrestige, 4000);
+    return;
+  }
+  disarmPrestige();
+  prestige();
+};
+
 load();
 recalcAll();
 if (savedTime) applyOffline((Date.now() - savedTime) / 1000);
@@ -500,7 +572,7 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min((now - last) / 1000, 1);   // seconds since last frame (max 1)
   last = now;
-  state.data += state.dps * dt;
+  earn(state.dps * dt);
   render();
   requestAnimationFrame(loop);
 }

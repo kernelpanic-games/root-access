@@ -260,3 +260,11 @@ body::after {
 .ach-row .desc { font-size: 12px; }
 .ach-row.got { border-color: var(--green); color: var(--green); box-shadow: 0 0 12px var(--glow); }
 .ach-row.got .state { color: var(--cyan); }
+.prestige {
+  margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.keys-line { color: var(--cyan); font-size: 13px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn:disabled:hover { color: var(--dim); border-color: var(--line); }
+.btn.armed { color: #ff3df2; border-color: #ff3df2; }
