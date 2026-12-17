@@ -240,13 +240,18 @@ function save() {
     bought: state.bought,
     time: Date.now(),
   };
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot)); } catch (e) {}
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
+    document.title = 'ROOT_ACCESS | saved ' + new Date().toLocaleTimeString();
+  } catch (e) {
+    document.title = 'ROOT_ACCESS | SAVE FAILED';
+  }
 }
 
 function load() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return;
+    if (!raw) { document.title = 'ROOT_ACCESS | no save found'; return; }
     const s = JSON.parse(raw);
     state.data = Number(s.data) || 0;
     ITEMS.forEach(i => {
@@ -256,8 +261,9 @@ function load() {
     UPGRADES.forEach(u => {
       state.bought[u.id] = !!(s.bought && s.bought[u.id]);
     });
+    document.title = 'ROOT_ACCESS | save loaded';
   } catch (e) {
-    // broken or missing save: just start fresh
+    document.title = 'ROOT_ACCESS | load error';
   }
 }
 
