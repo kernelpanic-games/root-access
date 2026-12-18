@@ -348,3 +348,14 @@ body::after {
 
 /* keep the click glitch on the new tiers */
 .laptop.glitch.t4, .laptop.glitch.t5 { animation: glitch .16s steps(2) 1; }
+/* leaderboard */
+#lb-btn { font-family: inherit; font-size: 11px; letter-spacing: 1px; }
+.lb-tab.active { color: var(--green); border-color: var(--green); }
+.lb-name { display: flex; gap: 8px; margin-bottom: 12px; }
+.lb-name .term-in { margin-top: 0; flex: 1; }
+.lb-row {
+  display: grid; grid-template-columns: 40px 1fr auto; gap: 8px;
+  padding: 7px 6px; border-bottom: 1px solid #0d3a1c; font-size: 13px;
+}
+.lb-row .lb-score { color: var(--cyan); text-align: right; }
+.lb-row.me { color: var(--green); background: rgba(57, 255, 122, .08); }

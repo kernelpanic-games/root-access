@@ -15,6 +15,7 @@
       <span><b id="dps">0</b>/s</span>
     </div>
     <div class="btns">
+      <button id="lb-btn" class="shop-btn" aria-label="Leaderboard">TOP</button>
       <button id="save-btn" class="shop-btn" aria-label="Save options">SAVE</button>
       <button id="snd-btn" class="shop-btn" aria-label="Toggle sound">SND</button>
       <button id="shop-btn" class="shop-btn" aria-label="Open shop">
@@ -116,6 +117,23 @@
         <button class="btn danger" id="reset-btn">Reset</button>
       </div>
       <div class="muted" id="save-msg"></div>
+    </div>
+  </div>
+  <div class="modal" id="lb-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="tabs">
+          <button class="btn lb-tab active" data-board="score">Lifetime</button>
+          <button class="btn lb-tab" data-board="run_score">This run</button>
+        </div>
+        <button class="close" id="lb-close" aria-label="Close">x</button>
+      </div>
+      <div class="lb-name">
+        <input class="term-in" id="lb-name" maxlength="16" placeholder="your name (2-16 chars)" autocomplete="off" spellcheck="false">
+        <button class="btn" id="lb-save-name">Save name</button>
+      </div>
+      <div id="lb-list" class="muted">loading...</div>
+      <div class="muted" id="lb-msg"></div>
     </div>
   </div>
 

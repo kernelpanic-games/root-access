@@ -631,6 +631,126 @@ function updateTier() {
   });
   tierEl.textContent = TIERS[t].name;
 }
+// ---- leaderboard ----
+const SB_URL = 'https://twzdbevqmxfbzrwqubgu.supabase.co';
+const SB_KEY = 'sb_publishable_dbFxmM9NUsvmtVH2hw3SJg_IGxmCEWY';
+const PLAYER_KEY = 'rootaccess_player';
+
+const lbModal = document.getElementById('lb-modal');
+const lbList = document.getElementById('lb-list');
+const lbMsg = document.getElementById('lb-msg');
+const lbNameIn = document.getElementById('lb-name');
+let lbBoard = 'score';
+let lastSubmittedTotal = -1;
+
+function newId() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+  });
+}
+
+let player = { id: newId(), name: '' };
+try {
+  const p = JSON.parse(localStorage.getItem(PLAYER_KEY));
+  if (p && p.id) player = p;
+} catch (e) {}
+
+function savePlayer() {
+  try { localStorage.setItem(PLAYER_KEY, JSON.stringify(player)); } catch (e) {}
+}
+
+function validName(n) { return /^[A-Za-z0-9_.\- ]{2,16}$/.test(n); }
+
+async function submitScore() {
+  if (!player.name || SB_URL.includes('YOUR-')) return;
+  try {
+    const res = await fetch(SB_URL + '/rest/v1/rpc/submit_score', {
+      method: 'POST',
+      headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        p_id: player.id,
+        p_name: player.name,
+        p_total: state.total,
+        p_run: Math.min(state.run, state.total),
+      }),
+    });
+    if (!res.ok) lbMsg.textContent = 'score not sent (error ' + res.status + ')';
+  } catch (e) {
+    lbMsg.textContent = 'offline: score not sent';
+  }
+}
+
+async function loadBoard() {
+  lbList.textContent = 'loading...';
+  try {
+    const url = SB_URL + '/rest/v1/scores?select=player_id,name,score,run_score&order=' +
+      lbBoard + '.desc&limit=50';
+    const res = await fetch(url, { headers: { apikey: SB_KEY } });
+    if (!res.ok) throw new Error(res.status);
+    const rows = await res.json();
+    lbList.textContent = '';
+    if (!rows.length) { lbList.textContent = 'no scores yet. be the first.'; return; }
+    rows.forEach((r, i) => {
+      const row = document.createElement('div');
+      row.className = 'lb-row' + (r.player_id === player.id ? ' me' : '');
+      const rank = document.createElement('span');
+      rank.textContent = '#' + (i + 1);
+      const nm = document.createElement('span');
+      nm.textContent = r.name;
+      const sc = document.createElement('span');
+      sc.className = 'lb-score';
+      sc.textContent = fmt(r[lbBoard]);
+      row.append(rank, nm, sc);
+      lbList.appendChild(row);
+    });
+  } catch (e) {
+    lbList.textContent = 'could not load the board.';
+  }
+}
+
+function openBoard() {
+  lbNameIn.value = player.name;
+  lbMsg.textContent = '';
+  lbModal.classList.add('open');
+  submitScore().then(loadBoard);
+}
+
+function closeBoard() { lbModal.classList.remove('open'); }
+
+document.getElementById('lb-btn').onclick = openBoard;
+document.getElementById('lb-close').onclick = closeBoard;
+lbModal.addEventListener('click', e => { if (e.target === lbModal) closeBoard(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBoard(); });
+
+document.querySelectorAll('.lb-tab').forEach(t => {
+  t.onclick = () => {
+    lbBoard = t.dataset.board;
+    document.querySelectorAll('.lb-tab').forEach(x => x.classList.toggle('active', x === t));
+    loadBoard();
+  };
+});
+
+document.getElementById('lb-save-name').onclick = () => {
+  const n = lbNameIn.value.trim();
+  if (!validName(n)) {
+    lbMsg.textContent = 'name: 2-16 chars, letters, numbers, space . _ -';
+    fx.error();
+    return;
+  }
+  player.name = n;
+  savePlayer();
+  lbMsg.textContent = 'name saved.';
+  submitScore().then(loadBoard);
+};
+
+// auto-submit once a minute while playing
+setInterval(() => {
+  if (document.hidden || !player.name || state.total === lastSubmittedTotal) return;
+  lastSubmittedTotal = state.total;
+  submitScore();
+}, 60000);
 
 load();
 recalcAll();
