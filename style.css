@@ -395,3 +395,6 @@ body { font-family: var(--ui); }
   .term-in, .save-text { font-size: 16px; }
   .setup-row { grid-template-columns: 1fr 44px 84px; }
 }
+@media (max-width: 800px) {
+  #cmd { display: none; }
+}

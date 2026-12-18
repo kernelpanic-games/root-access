@@ -916,13 +916,6 @@ const COMMANDS = {
 };
 
 cmdEl.addEventListener('keydown', e => {
-  // tap buttons for commands (phones)
-  document.querySelectorAll('[data-cmd]').forEach(b => {
-    b.onclick = () => {
-      logLine('> ' + b.dataset.cmd);
-      COMMANDS[b.dataset.cmd]();
-    };
-  });
   if (e.key !== 'Enter') return;
   const word = cmdEl.value.trim().toLowerCase();
   cmdEl.value = '';
@@ -944,3 +937,12 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+// ---- tap command buttons ----
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-cmd]');
+  if (!b) return;
+  const name = b.dataset.cmd;
+  logLine('> ' + name);
+  COMMANDS[name]();
+});
