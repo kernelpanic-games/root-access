@@ -295,3 +295,7 @@ body::after {
   0%, 100% { transform: scale(1); }
   50%      { transform: scale(1.12); }
 }
+/* breach bar (transform only, no width animation) */
+.bar { overflow: hidden; }
+.bar-fill { width: 100%; transform: scaleX(0); transform-origin: left; }
+.bar-fill.boosted { background: #ff3df2; box-shadow: 0 0 10px rgba(255, 61, 242, .7); }

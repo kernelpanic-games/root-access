@@ -126,6 +126,7 @@ laptopEl.addEventListener('click', e => {
   state.clicks++;
   const gain = clickGain();
   earn(gain);
+  addProgress(CLICK_PTS);
   render();
   const r = center.getBoundingClientRect();
   const x = e.clientX - r.left;
@@ -624,10 +625,103 @@ function bonusTick(dt) {
   if (bonusTimer <= 0) spawnBonus();
 }
 
-// TEMP test: press B to spawn one. delete this line after testing
-document.addEventListener('keydown', e => {
-  if (e.key === 'b' && !bonusEl && document.activeElement.tagName !== 'INPUT'
-      && document.activeElement.tagName !== 'TEXTAREA') spawnBonus();
+// ---- terminal: breach targets + commands ----
+const TARGETS = [
+  { name: 'wifi.router', size: 1 },
+  { name: 'cafe.pos',    size: 1.3 },
+  { name: 'school.db',   size: 1.8 },
+  { name: 'bank.db',     size: 2.5 },
+  { name: 'gov.vault',   size: 4 },
+];
+const CLICK_PTS = 0.01;     // progress per click (size-1 target)
+const PASSIVE_PTS = 0.008;  // progress per second while you have income
+const BOOST_UNLOCK = 50;    // clicks needed to unlock boost
+const BOOST_LEN = 10, BOOST_CD = 30, BOOST_MULT = 3, SCAN_CD = 15;
+
+const tNameEl = document.getElementById('target-name');
+const tRewardEl = document.getElementById('target-reward');
+const tBarEl = document.getElementById('target-bar');
+const tPctEl = document.getElementById('target-pct');
+const cmdEl = document.getElementById('cmd');
+
+let target = pickTarget(null);
+let progress = 0, boostLeft = 0, boostCd = 0, scanCd = 0;
+
+function pickTarget(exclude) {
+  let t;
+  do { t = TARGETS[Math.floor(Math.random() * TARGETS.length)]; } while (t === exclude);
+  return t;
+}
+
+function targetReward() {
+  return Math.max(state.dps * 90, clickGain() * 60) * target.size;
+}
+
+function addProgress(pts) {
+  const speed = boostLeft > 0 ? BOOST_MULT : 1;
+  progress += pts * speed / target.size;
+  if (progress >= 1) breach();
+}
+
+function breach() {
+  const gain = targetReward();
+  earn(gain);
+  logLine('[+] ' + target.name + ' breached: +' + fmt(gain) + ' data');
+  fx.buy();
+  progress = 0;
+  target = pickTarget(target);
+}
+
+function updateBreach() {
+  tNameEl.textContent = 'target: ' + target.name;
+  tRewardEl.textContent = 'reward ' + fmt(targetReward());
+  tBarEl.style.transform = 'scaleX(' + Math.min(progress, 1) + ')';
+  tBarEl.classList.toggle('boosted', boostLeft > 0);
+  tPctEl.textContent = Math.floor(progress * 100) + '% breached' +
+    (boostLeft > 0 ? '   [BOOST ' + Math.ceil(boostLeft) + 's]' : '');
+}
+
+function breachTick(dt) {
+  boostLeft = Math.max(0, boostLeft - dt);
+  boostCd = Math.max(0, boostCd - dt);
+  scanCd = Math.max(0, scanCd - dt);
+  if (state.dps > 0) addProgress(PASSIVE_PTS * dt);
+  updateBreach();
+}
+
+const COMMANDS = {
+  help() {
+    logLine('[*] commands:');
+    logLine('    scan  - switch target');
+    logLine('    boost - 3x breach speed');
+  },
+  scan() {
+    if (scanCd > 0) { logLine('[-] scan cooling down: ' + Math.ceil(scanCd) + 's'); return; }
+    target = pickTarget(target);
+    scanCd = SCAN_CD;
+    logLine('[*] new target: ' + target.name + ' (progress kept)');
+  },
+  boost() {
+    if (state.clicks < BOOST_UNLOCK) {
+      logLine('[-] boost locked: ' + (BOOST_UNLOCK - state.clicks) + ' more clicks'); return;
+    }
+    if (boostLeft > 0) { logLine('[-] boost already running'); return; }
+    if (boostCd > 0) { logLine('[-] boost cooling down: ' + Math.ceil(boostCd) + 's'); return; }
+    boostLeft = BOOST_LEN;
+    boostCd = BOOST_LEN + BOOST_CD;   // cooldown counts down while it runs
+    fx.buy();
+    logLine('[+] boost on: ' + BOOST_MULT + 'x for ' + BOOST_LEN + 's');
+  },
+};
+
+cmdEl.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const word = cmdEl.value.trim().toLowerCase();
+  cmdEl.value = '';
+  if (!word) return;
+  logLine('> ' + word);
+  if (Object.prototype.hasOwnProperty.call(COMMANDS, word)) COMMANDS[word]();
+  else logLine('[-] unknown command. type help');
 });
 
 // ---- game loop ----
@@ -637,6 +731,7 @@ function loop(now) {
   last = now;
   earn(state.dps * dt);
   bonusTick(dt);
+  breachTick(dt);
   render();
   requestAnimationFrame(loop);
 }
