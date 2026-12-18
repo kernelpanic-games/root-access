@@ -67,14 +67,30 @@ const fx = (() => {
   return {
     unlock: ensure,
     click() {
-      noise(0.05, 0.25, 2500 + Math.random() * 1500);
-      tone(500 + Math.random() * 200, 0.06, 'square', 0.04, 300);
+      const now = performance.now();
+      if (now - (this._last || 0) < 45) return;   // no machine-gun noise
+      this._last = now;
+      noise(0.03, 0.1, 1800 + Math.random() * 700);
+      tone(170 + Math.random() * 50, 0.05, 'triangle', 0.05, 100);
     },
     buy() {
-      tone(440, 0.12, 'square', 0.04, 880);
-      setTimeout(() => tone(880, 0.12, 'square', 0.03, 1320), 90);
+      tone(660, 0.1, 'triangle', 0.05);
+      setTimeout(() => tone(990, 0.16, 'triangle', 0.045), 70);
     },
-    error() { tone(120, 0.15, 'sawtooth', 0.06); },
+    error() { tone(160, 0.12, 'square', 0.03, 110); },
+    breach() {
+      [523, 659, 784, 1046].forEach((f, i) =>
+        setTimeout(() => tone(f, 0.18, 'triangle', 0.045), i * 80));
+    },
+    anomaly() {
+      tone(1200, 0.09, 'sine', 0.04, 1800);
+      setTimeout(() => tone(1500, 0.12, 'sine', 0.035, 2200), 110);
+    },
+    trophy() {
+      tone(523, 0.4, 'triangle', 0.04);
+      tone(659, 0.4, 'triangle', 0.035);
+      tone(784, 0.4, 'triangle', 0.035);
+    },
     toggle() {
       muted = !muted;
       if (humGain) humGain.gain.value = muted ? 0 : 0.04;

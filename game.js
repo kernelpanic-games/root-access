@@ -319,7 +319,7 @@ function updateTrophyTab() {
 }
 
 function unlockToast(a) {
-  fx.buy();
+  fx.trophy();
   logLine('[+] trophy unlocked: ' + a.name);
   const t = document.createElement('div');
   t.className = 'toast ach';
@@ -809,6 +809,7 @@ function spawnBonus() {
   document.body.appendChild(btn);
   bonusEl = btn;
   logLine('[!] anomaly detected. grab it.');
+  fx.anomaly();
 
   const gone = setTimeout(() => {
     if (bonusEl !== btn) return;
@@ -884,7 +885,7 @@ function breach() {
   const gain = targetReward();
   earn(gain);
   logLine('[+] ' + target.name + ' breached: +' + fmt(gain) + ' data');
-  fx.buy();
+  fx.breach();
   progress = 0;
   target = pickTarget(target);
 }
