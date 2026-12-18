@@ -966,3 +966,23 @@ document.addEventListener('click', e => {
   logLine('> ' + name);
   COMMANDS[name]();
 });
+
+// ---- how to play ----
+const HELP_KEY = 'rootaccess_help_seen';
+const helpModal = document.getElementById('help-modal');
+
+function openHelp() { helpModal.classList.add('open'); }
+function closeHelp() {
+  helpModal.classList.remove('open');
+  try { localStorage.setItem(HELP_KEY, '1'); } catch (e) {}
+}
+
+document.getElementById('help-btn').onclick = openHelp;
+document.getElementById('help-ok').onclick = closeHelp;
+document.getElementById('help-close').onclick = closeHelp;
+helpModal.addEventListener('click', e => { if (e.target === helpModal) closeHelp(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && helpModal.classList.contains('open')) closeHelp();
+});
+
+try { if (!localStorage.getItem(HELP_KEY)) openHelp(); } catch (e) { openHelp(); }

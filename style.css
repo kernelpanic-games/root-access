@@ -412,3 +412,15 @@ body { font-family: var(--ui); }
 }
 .setup-head:first-child { margin-top: 0; }
 #setup-list { padding-right: 12px; scrollbar-gutter: stable; }
+/* how to play */
+.modal { z-index: 10; }   /* popups above the anomaly button */
+.howto {
+  margin: 0 0 14px; padding-left: 20px; display: flex; flex-direction: column;
+  gap: 8px; font-size: 14px; line-height: 1.4;
+}
+.howto b { color: var(--cyan); }
+.linkbtn {
+  background: none; border: none; color: var(--dim); font-family: inherit;
+  font-size: 13px; text-decoration: underline; cursor: pointer;
+}
+.linkbtn:hover { color: var(--green); }

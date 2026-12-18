@@ -22,6 +22,7 @@
     const BUILD = 5;   // bump this one number on every push
     document.write('<link rel="stylesheet" href="style.css?v=' + BUILD + '">');
   </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "844985814bf64507a8af7a4378b0ab46"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
     <canvas id="rain"></canvas>
@@ -121,6 +122,7 @@
       </svg>
       <div class="hint">click to hack</div>
       <div class="tier-name" id="tier-name">old laptop</div>
+      <button class="linkbtn" id="help-btn">how to play</button>
     </section>
 
     <section class="panel setup">
@@ -178,6 +180,23 @@
       </div>
       <div id="lb-list" class="muted">loading...</div>
       <div class="muted" id="lb-msg"></div>
+    </div>
+  </div>
+  <div class="modal" id="help-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>how to play</span>
+        <button class="close" id="help-close" aria-label="Close">x</button>
+      </div>
+      <ol class="howto">
+        <li><b>Click the laptop</b> to earn data.</li>
+        <li><b>Open the shop</b> (bag icon). Auto items earn data every second, click upgrades make each click bigger.</li>
+        <li><b>Breach targets</b> in the terminal: the bar fills from your clicks and passive income, and a full bar pays out big. <b>scan</b> swaps the target, <b>boost</b> (unlocks at 150 clicks) speeds it up.</li>
+        <li><b>Grab the pink [ ANOMALY ]</b> when it pops up for a bonus.</li>
+        <li><b>Wipe &amp; rebuild</b> once you've earned 1B in a run. You restart but keep root keys (+2% income each).</li>
+        <li><b>Compete:</b> pick a name in the trophy menu to join the leaderboard. Use the save icon to back up your progress.</li>
+      </ol>
+      <button class="btn" id="help-ok">Got it</button>
     </div>
   </div>
 
