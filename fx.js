@@ -71,8 +71,8 @@ const fx = (() => {
       tone(500 + Math.random() * 200, 0.06, 'square', 0.04, 300);
     },
     buy() {
-      tone(440, 0.12, 'square', 0.06, 880);
-      setTimeout(() => tone(880, 0.12, 'square', 0.05, 1320), 90);
+      tone(440, 0.12, 'square', 0.04, 880);
+      setTimeout(() => tone(880, 0.12, 'square', 0.03, 1320), 90);
     },
     error() { tone(120, 0.15, 'sawtooth', 0.06); },
     toggle() {

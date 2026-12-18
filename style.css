@@ -299,3 +299,17 @@ body::after {
 .bar { overflow: hidden; }
 .bar-fill { width: 100%; transform: scaleX(0); transform-origin: left; }
 .bar-fill.boosted { background: #ff3df2; box-shadow: 0 0 10px rgba(255, 61, 242, .7); }
+/* laptop tiers */
+.laptop.t1 { filter: drop-shadow(0 0 16px var(--glow)); }
+.laptop.t2 { filter: drop-shadow(0 0 20px rgba(0, 240, 255, .6)); }
+.laptop.t2 [stroke] { stroke: var(--cyan); }
+.laptop.t3 {
+  filter: drop-shadow(0 0 24px rgba(255, 61, 242, .7));
+  animation: corepulse 2s ease-in-out infinite;
+}
+.laptop.t3 [stroke] { stroke: #ff3df2; }
+@keyframes corepulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.02); }
+}
+.tier-name { color: var(--cyan); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }

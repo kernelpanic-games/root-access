@@ -109,6 +109,7 @@ function render() {
   updateShop();
   checkAch();
   updatePrestige();
+  updateTier();
 }
 
 function floatText(text, x, y) {
@@ -727,6 +728,29 @@ cmdEl.addEventListener('keydown', e => {
   if (Object.prototype.hasOwnProperty.call(COMMANDS, word)) COMMANDS[word]();
   else logLine('[-] unknown command. type help');
 });
+
+// ---- laptop tiers ----
+const TIERS = [
+  { at: 0,   name: 'old laptop' },
+  { at: 1e4, name: 'gaming rig' },
+  { at: 1e6, name: 'server rack' },
+  { at: 1e8, name: 'quantum core' },
+];
+const tierEl = document.getElementById('tier-name');
+let curTier = -1;
+
+function updateTier() {
+  let t = 0;
+  TIERS.forEach((x, i) => { if (state.total >= x.at) t = i; });
+  if (t === curTier) return;
+  if (curTier !== -1 && t > curTier) {
+    logLine('[+] hardware upgraded: ' + TIERS[t].name);
+    fx.buy();
+  }
+  curTier = t;
+  TIERS.forEach((_, i) => laptopEl.classList.toggle('t' + i, i === t));
+  tierEl.textContent = TIERS[t].name;
+}
 
 // ---- game loop ----
 let last = performance.now();
