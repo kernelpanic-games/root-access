@@ -91,9 +91,10 @@ ACHIEVEMENTS.forEach(a => { state.ach[a.id] = false; });
 
 // ---- prestige math ----
 const KEY_BONUS = 0.02;   // +2% income per root key
+const KEY_DIV = 1e9;      // run earnings needed for the first key
 
 function mult() { return 1 + KEY_BONUS * state.keys; }
-function keysGain() { return Math.floor(Math.sqrt(state.run / 1e6)); }
+function keysGain() { return Math.floor(Math.cbrt(state.run / KEY_DIV)); }
 function earn(n) { state.data += n; state.run += n; state.total += n; }
 ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
 UPGRADES.forEach(u => { state.bought[u.id] = false; });
@@ -567,7 +568,7 @@ function updatePrestige() {
   prestigeBtn.disabled = gain < 1;
   if (!prestigeBtn.classList.contains('armed')) {
     prestigeBtn.textContent = gain < 1
-      ? 'Wipe & rebuild (earn 1M first)'
+      ? 'Wipe & rebuild (earn 1B first)'
       : 'Wipe & rebuild (+' + fmt(gain) + ' keys)';
   }
 }
