@@ -327,3 +327,24 @@ body::after {
 
 /* keep the click glitch working on pulsing tiers */
 .laptop.glitch.t3 { animation: glitch .16s steps(2) 1; }
+/* tiers 4 and 5 */
+.fx-orbit, .fx-core { opacity: 0; }
+.fx-orbit { transform-origin: 130px 88px; }
+.laptop.u4 .fx-orbit { opacity: 1; animation: orbit 5s linear infinite; }
+.laptop.u5 .fx-core  { animation: corebeat 1.2s ease-in-out infinite; }
+@keyframes orbit    { to { transform: rotate(360deg); } }
+@keyframes corebeat { 0%, 100% { opacity: .08; } 50% { opacity: .45; } }
+
+.laptop.t4 {
+  filter: drop-shadow(0 0 28px rgba(0, 240, 255, .85));
+  animation: corepulse 1.6s ease-in-out infinite;
+}
+.laptop.t4 [stroke] { stroke: var(--cyan); }
+.laptop.t5 {
+  filter: drop-shadow(0 0 32px rgba(255, 255, 255, .85));
+  animation: corepulse 1.2s ease-in-out infinite;
+}
+.laptop.t5 [stroke] { stroke: #fff; }
+
+/* keep the click glitch on the new tiers */
+.laptop.glitch.t4, .laptop.glitch.t5 { animation: glitch .16s steps(2) 1; }

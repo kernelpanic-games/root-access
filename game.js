@@ -12,13 +12,18 @@ document.querySelectorAll('.tab').forEach(tab => {
 
 // ---- game state ----
 const ITEMS = [
-  { id: 'kiddie',  name: 'Script kiddie',  baseCost: 15,       dps: 1 },
-  { id: 'hacker',  name: 'Hacker',         baseCost: 150,      dps: 6 },
-  { id: 'botnet',  name: 'Botnet',         baseCost: 1500,     dps: 40 },
-  { id: 'ai',      name: 'AI cracker',     baseCost: 15000,    dps: 250 },
-  { id: 'leak',    name: 'Database leak',  baseCost: 150000,   dps: 1600 },
-  { id: 'quantum', name: 'Quantum rig',    baseCost: 1500000,  dps: 10000 },
-  { id: 'agi',     name: 'Rogue AGI',      baseCost: 15000000, dps: 65000 },
+  { id: 'kiddie',  name: 'Script kiddie',    baseCost: 15,             dps: 1 },
+  { id: 'hacker',  name: 'Hacker',           baseCost: 150,            dps: 6 },
+  { id: 'botnet',  name: 'Botnet',           baseCost: 1500,           dps: 40 },
+  { id: 'ai',      name: 'AI cracker',       baseCost: 15000,          dps: 250 },
+  { id: 'leak',    name: 'Database leak',    baseCost: 150000,         dps: 1600 },
+  { id: 'quantum', name: 'Quantum rig',      baseCost: 1500000,        dps: 10000 },
+  { id: 'agi',     name: 'Rogue AGI',        baseCost: 15000000,       dps: 65000 },
+  { id: 'sat',     name: 'Satellite uplink', baseCost: 150000000,      dps: 420000 },
+  { id: 'orbital', name: 'Orbital mainframe',baseCost: 1500000000,     dps: 2700000 },
+  { id: 'planet',  name: 'Planetary botnet', baseCost: 15000000000,    dps: 18000000 },
+  { id: 'sim',     name: 'Simulation breaker',baseCost: 150000000000,  dps: 120000000 },
+  { id: 'reality', name: 'Reality exploit',  baseCost: 1500000000000,  dps: 780000000 },
 ];
 
 const UPGRADES = [
@@ -46,8 +51,26 @@ const ACHIEVEMENTS = [
   { id: 'oc',        name: 'Overclocked',       desc: 'Reach 100 data/sec',               test: () => state.dps >= 100 },
   { id: 'dc',        name: 'Data center',       desc: 'Reach 10K data/sec',               test: () => state.dps >= 1e4 },
   { id: 'agi',       name: 'It is alive',       desc: 'Buy a Rogue AGI',                  test: () => state.owned.agi >= 1 },
-    { id: 'ghost', name: 'Ghost in the machine', desc: 'Catch a bonus anomaly', test: () => state.bonuses >= 1 },
-    { id: 'wipe', name: 'Fresh install', desc: 'Wipe & rebuild for the first time', test: () => state.prestiges >= 1 },
+  { id: 'ghost', name: 'Ghost in the machine', desc: 'Catch a bonus anomaly', test: () => state.bonuses >= 1 },
+  { id: 'tera',      name: 'Terabyte',            desc: 'Hold 1T data',                      test: () => state.data >= 1e12 },
+  { id: 'peta',      name: 'Petabyte',            desc: 'Hold 1Qa data',                     test: () => state.data >= 1e15 },
+  { id: 'life1b',    name: 'Data baron',          desc: 'Earn 1B data in total',             test: () => state.total >= 1e9 },
+  { id: 'life1t',    name: 'Data emperor',        desc: 'Earn 1T data in total',             test: () => state.total >= 1e12 },
+  { id: 'dps1m',     name: 'Server farm',         desc: 'Reach 1M data/sec',                 test: () => state.dps >= 1e6 },
+  { id: 'dps1b',     name: 'Internet backbone',   desc: 'Reach 1B data/sec',                 test: () => state.dps >= 1e9 },
+  { id: 'clicks10k', name: 'Repetitive strain',   desc: 'Click 10,000 times',                test: () => state.clicks >= 1e4 },
+  { id: 'clicks100k',name: 'Clicker deity',       desc: 'Click 100,000 times',               test: () => state.clicks >= 1e5 },
+  { id: 'skids50',   name: 'Skid horde',          desc: 'Own 50 Script kiddies',             test: () => state.owned.kiddie >= 50 },
+  { id: 'skids100',  name: 'Skid apocalypse',     desc: 'Own 100 Script kiddies',            test: () => state.owned.kiddie >= 100 },
+  { id: 'sat1',      name: 'Eyes in the sky',     desc: 'Buy a Satellite uplink',            test: () => state.owned.sat >= 1 },
+  { id: 'reality1',  name: 'Glitch in the matrix',desc: 'Buy a Reality exploit',             test: () => state.owned.reality >= 1 },
+  { id: 'wipe5',     name: 'Serial reformatter',  desc: 'Wipe & rebuild 5 times',            test: () => state.prestiges >= 5 },
+  { id: 'wipe25',    name: 'Phoenix',             desc: 'Wipe & rebuild 25 times',           test: () => state.prestiges >= 25 },
+  { id: 'keys100',   name: 'Keymaster',           desc: 'Hold 100 root keys',                test: () => state.keys >= 100 },
+  { id: 'bonus10',   name: 'Anomaly hunter',      desc: 'Catch 10 bonus anomalies',          test: () => state.bonuses >= 10 },
+  { id: 'spree',     name: 'Click spree',         desc: 'Own 25 flat click upgrades total',  test: () => UPGRADES.reduce((s, u) => s + (u.rep ? upCount(u) : 0), 0) >= 25 },
+  { id: 'totalacc',  name: 'Total access',        desc: 'Own both % click upgrades',         test: () => upCount(UPGRADES.find(u => u.id === 'zeroday')) > 0 && upCount(UPGRADES.find(u => u.id === 'rootkit')) > 0 },
+  { id: 'wipe', name: 'Fresh install', desc: 'Wipe & rebuild for the first time', test: () => state.prestiges >= 1 },
 ];
 
 const state = {
@@ -77,7 +100,7 @@ const hintEl = document.querySelector('.hint');
 const center = document.querySelector('.center');
 
 // ---- number formatting ----
-const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi'];
+const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 
 function fmt(n) {
   if (n < 1000) return String(Math.floor(n));
@@ -575,10 +598,12 @@ prestigeBtn.onclick = () => {
 
 // ---- laptop tiers ----
 const TIERS = [
-  { at: 0,   name: 'old laptop' },
-  { at: 1e4, name: 'gaming rig' },
-  { at: 1e6, name: 'server rack' },
-  { at: 1e8, name: 'quantum core' },
+  { at: 0,    name: 'old laptop' },
+  { at: 1e6,  name: 'gaming rig' },
+  { at: 1e9,  name: 'server rack' },
+  { at: 1e12, name: 'quantum core' },
+  { at: 1e15, name: 'orbital node' },
+  { at: 1e18, name: 'singularity' },
 ];
 const tierEl = document.getElementById('tier-name');
 let curTier = -1;
