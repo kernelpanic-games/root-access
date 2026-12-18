@@ -411,3 +411,4 @@ body { font-family: var(--ui); }
   text-transform: uppercase; margin: 10px 0 2px;
 }
 .setup-head:first-child { margin-top: 0; }
+#setup-list { padding-right: 12px; scrollbar-gutter: stable; }
