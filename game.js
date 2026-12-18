@@ -45,12 +45,13 @@ const ACHIEVEMENTS = [
   { id: 'oc',        name: 'Overclocked',       desc: 'Reach 100 data/sec',               test: () => state.dps >= 100 },
   { id: 'dc',        name: 'Data center',       desc: 'Reach 10K data/sec',               test: () => state.dps >= 1e4 },
   { id: 'agi',       name: 'It is alive',       desc: 'Buy a Rogue AGI',                  test: () => state.owned.agi >= 1 },
+    { id: 'ghost', name: 'Ghost in the machine', desc: 'Catch a bonus anomaly', test: () => state.bonuses >= 1 },
     { id: 'wipe', name: 'Fresh install', desc: 'Wipe & rebuild for the first time', test: () => state.prestiges >= 1 },
 ];
 
 const state = {
   data: 0, clickValue: 1, clickAdd: 0, clickPct: 0, dps: 0, clicks: 0,
-  run: 0, total: 0, keys: 0, prestiges: 0,
+  run: 0, total: 0, keys: 0, prestiges: 0, bonuses: 0,
   owned: {}, seen: {}, bought: {}, ach: {},
 };
 ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
@@ -336,6 +337,7 @@ function makeSnapshot() {
     total: state.total,
     keys: state.keys,
     prestiges: state.prestiges,
+    bonuses: state.bonuses,
   };
 }
 
@@ -355,6 +357,7 @@ function applySnapshot(s) {
   state.total = Number(s.total) || 0;
   state.keys = Number(s.keys) || 0;
   state.prestiges = Number(s.prestiges) || 0;
+  state.bonuses = Number(s.bonuses) || 0;
 }
 
 function save() {
@@ -405,6 +408,7 @@ function resetGame() {
   state.total = 0;
   state.keys = 0;
   state.prestiges = 0;
+  state.bonuses = 0;
   state.data = 0;
   refreshAll();
 }
@@ -567,12 +571,72 @@ showTab('auto');
 updateSetup();
 render();
 
+// ---- bonus events ----
+const BONUS_LIFE = 9000;          // ms the anomaly stays on screen
+let bonusTimer = rand(30, 60);    // seconds until the first one
+let bonusEl = null;
+
+function rand(a, b) { return a + Math.random() * (b - a); }
+
+function bonusReward() {
+  return Math.max(clickGain() * 30, state.dps * 45, 25);
+}
+
+function spawnBonus() {
+  const btn = document.createElement('button');
+  btn.className = 'bonus';
+  btn.textContent = '[ ANOMALY ]';
+  btn.style.left = rand(8, 78) + 'vw';
+  btn.style.top = rand(18, 75) + 'vh';
+  document.body.appendChild(btn);
+  bonusEl = btn;
+  logLine('[!] anomaly detected. grab it.');
+
+  const gone = setTimeout(() => {
+    if (bonusEl !== btn) return;
+    btn.remove();
+    bonusEl = null;
+    logLine('[-] anomaly lost');
+    bonusTimer = rand(60, 120);
+  }, BONUS_LIFE);
+
+  btn.onclick = () => {
+    clearTimeout(gone);
+    const gain = bonusReward();
+    earn(gain);
+    state.bonuses++;
+    btn.remove();
+    bonusEl = null;
+    bonusTimer = rand(60, 120);
+    fx.buy();
+    logLine('[+] anomaly cracked: +' + fmt(gain) + ' data');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = 'BONUS +' + fmt(gain) + ' data';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 5000);
+  };
+}
+
+function bonusTick(dt) {
+  if (document.hidden || bonusEl) return;
+  bonusTimer -= dt;
+  if (bonusTimer <= 0) spawnBonus();
+}
+
+// TEMP test: press B to spawn one. delete this line after testing
+document.addEventListener('keydown', e => {
+  if (e.key === 'b' && !bonusEl && document.activeElement.tagName !== 'INPUT'
+      && document.activeElement.tagName !== 'TEXTAREA') spawnBonus();
+});
+
 // ---- game loop ----
 let last = performance.now();
 function loop(now) {
   const dt = Math.min((now - last) / 1000, 1);   // seconds since last frame (max 1)
   last = now;
   earn(state.dps * dt);
+  bonusTick(dt);
   render();
   requestAnimationFrame(loop);
 }
