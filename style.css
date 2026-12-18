@@ -313,3 +313,17 @@ body::after {
   50%      { transform: scale(1.02); }
 }
 .tier-name { color: var(--cyan); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+/* tier parts: hidden until unlocked */
+.fx-strip, .fx-leds, .halo { opacity: 0; }
+.laptop.u1 .fx-strip { animation: stripglow 1.6s ease-in-out infinite; }
+.laptop.u2 .fx-leds  { animation: ledblink 1s steps(2) infinite; }
+.laptop.u3 .halo     { stroke: #ff3df2; stroke-width: 2; stroke-dasharray: 8 6; animation: halopulse 2s ease-in-out infinite; }
+@keyframes stripglow { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes ledblink  { 0% { opacity: 1; } 100% { opacity: .15; } }
+@keyframes halopulse { 0%, 100% { opacity: .3; } 50% { opacity: .9; } }
+
+/* stronger glow on tier 1 */
+.laptop.t1 { filter: drop-shadow(0 0 22px rgba(57, 255, 122, .8)); }
+
+/* keep the click glitch working on pulsing tiers */
+.laptop.glitch.t3 { animation: glitch .16s steps(2) 1; }

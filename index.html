@@ -54,6 +54,20 @@
         <rect x="30" y="128" width="200" height="4" rx="1" fill="#1f3d2a"/>
         <rect x="30" y="136" width="200" height="4" rx="1" fill="#1f3d2a"/>
         <rect x="105" y="143" width="50" height="3" rx="1" fill="#00ff66"/>
+        <defs>
+          <linearGradient id="rgb" x1="0" x2="1">
+            <stop offset="0" stop-color="#ff3df2"/>
+            <stop offset=".5" stop-color="#00f0ff"/>
+            <stop offset="1" stop-color="#39ff7a"/>
+          </linearGradient>
+        </defs>
+        <rect class="fx-strip" x="20" y="154" width="220" height="4" rx="2" fill="url(#rgb)"/>
+        <g class="fx-leds">
+          <rect x="204" y="24" width="8" height="5" rx="1" fill="#00f0ff"/>
+          <rect x="204" y="38" width="8" height="5" rx="1" fill="#39ff7a"/>
+          <rect x="204" y="52" width="8" height="5" rx="1" fill="#ff3df2"/>
+        </g>
+        <ellipse class="halo" cx="130" cy="88" rx="124" ry="80" fill="none"/>
       </svg>
       <div class="hint">click to hack</div>
       <div class="tier-name" id="tier-name">old laptop</div>

@@ -585,7 +585,10 @@ function updateTier() {
     fx.buy();
   }
   curTier = t;
-  TIERS.forEach((_, i) => laptopEl.classList.toggle('t' + i, i === t));
+  TIERS.forEach((_, i) => {
+    laptopEl.classList.toggle('t' + i, i === t);
+    laptopEl.classList.toggle('u' + i, i <= t);   // u = "this tier or higher"
+  });
   tierEl.textContent = TIERS[t].name;
 }
 
