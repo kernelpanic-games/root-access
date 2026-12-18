@@ -22,14 +22,15 @@ const ITEMS = [
 ];
 
 const UPGRADES = [
-  { id: 'keyboard', name: 'Mechanical keyboard', cost: 100,     desc: 'Click +1',     add: 1 },
-  { id: 'monitors', name: 'Dual monitors',       cost: 500,     desc: 'Click +6',     add: 6 },
-  { id: 'distro',   name: 'Custom Linux distro', cost: 5000,    desc: 'Click +40',    add: 40 },
-  { id: 'zeroday',  name: 'Zero-day script',     cost: 25000,   desc: 'Clicks give +10% of Data/sec', pct: 0.10 },
-  { id: 'exploit',  name: 'Exploit kit',         cost: 100000,  desc: 'Click +400',   add: 400 },
-  { id: 'neural',   name: 'Neural interface',    cost: 1000000, desc: 'Click +2,500', add: 2500 },
-  { id: 'rootkit',  name: 'Root kit',            cost: 5000000, desc: 'Clicks give +30% of Data/sec', pct: 0.30 },
+  { id: 'keyboard', name: 'Mechanical keyboard', cost: 100,     desc: 'Click +1 each',     add: 1,    rep: true },
+  { id: 'monitors', name: 'Dual monitors',       cost: 500,     desc: 'Click +6 each',     add: 6,    rep: true },
+  { id: 'distro',   name: 'Custom Linux distro', cost: 5000,    desc: 'Click +40 each',    add: 40,   rep: true },
+  { id: 'zeroday',  name: 'Zero-day script',     cost: 25000,   desc: 'One-time: clicks give +10% of Data/sec', pct: 0.10 },
+  { id: 'exploit',  name: 'Exploit kit',         cost: 100000,  desc: 'Click +400 each',   add: 400,  rep: true },
+  { id: 'neural',   name: 'Neural interface',    cost: 1000000, desc: 'Click +2,500 each', add: 2500, rep: true },
+  { id: 'rootkit',  name: 'Root kit',            cost: 5000000, desc: 'One-time: clicks give +30% of Data/sec', pct: 0.30 },
 ];
+const UP_GROWTH = 1.25;   // price growth per repeat buy
 
 const ACHIEVEMENTS = [
   { id: 'first',     name: 'First blood',       desc: 'Click the laptop once',            test: () => state.clicks >= 1 },
@@ -162,11 +163,16 @@ function buy(item) {
   render();
 }
 
+function upCount(u) { return Number(state.bought[u.id]) || 0; }
+function upCost(u) { return u.rep ? Math.ceil(u.cost * Math.pow(UP_GROWTH, upCount(u))) : u.cost; }
+function upMaxed(u) { return !u.rep && upCount(u) >= 1; }
+
 function buyUpgrade(u) {
-  if (state.bought[u.id]) return;
-  if (state.data < u.cost) { fx.error(); return; }
-  state.data -= u.cost;
-  state.bought[u.id] = true;
+  if (upMaxed(u)) return;
+  const c = upCost(u);
+  if (state.data < c) { fx.error(); return; }
+  state.data -= c;
+  state.bought[u.id] = upCount(u) + 1;
   recalcAll();
   fx.buy();
   render();
@@ -218,17 +224,18 @@ function updateUpgrades() {
   UPGRADES.forEach(u => {
     const btn = upgradeEls[u.id];
     if (!btn) return;
-    const done = state.bought[u.id];
-    btn.classList.toggle('done', done);
-    btn.classList.toggle('can-buy', !done && state.data >= u.cost);
-    btn.querySelector('.owned').textContent = done ? 'OWNED' : '';
-    btn.querySelector('.price').textContent = done ? '' : fmt(u.cost) + ' data';
+    const maxed = upMaxed(u);
+    const n = upCount(u);
+    btn.classList.toggle('done', maxed);
+    btn.classList.toggle('can-buy', !maxed && state.data >= upCost(u));
+    btn.querySelector('.owned').textContent = maxed ? 'OWNED' : (u.rep && n ? 'x' + n : '');
+    btn.querySelector('.price').textContent = maxed ? '' : fmt(upCost(u)) + ' data';
   });
 }
 
 function updateShop() {
   const canBuyItem = ITEMS.some(i => state.data >= cost(i));
-  const canBuyUpgrade = UPGRADES.some(u => !state.bought[u.id] && state.data >= u.cost);
+  const canBuyUpgrade = UPGRADES.some(u => !upMaxed(u) && state.data >= upCost(u));
   document.getElementById('shop-badge').style.display =
     (canBuyItem || canBuyUpgrade) ? 'block' : 'none';
   if (activeTab === 'auto') updateItems();
@@ -321,8 +328,8 @@ let savedTime = 0;
 
 function recalcAll() {
   recalcDps();
-  state.clickAdd = UPGRADES.reduce((s, u) => s + (state.bought[u.id] && u.add ? u.add : 0), 0);
-  state.clickPct = UPGRADES.reduce((s, u) => s + (state.bought[u.id] && u.pct ? u.pct : 0), 0);
+  state.clickAdd = UPGRADES.reduce((s, u) => s + (u.add ? u.add * upCount(u) : 0), 0);
+  state.clickPct = UPGRADES.reduce((s, u) => s + (u.pct ? u.pct * upCount(u) : 0), 0);
 }
 
 function makeSnapshot() {
@@ -351,7 +358,7 @@ function applySnapshot(s) {
     state.seen[i.id] = !!(s.seen && s.seen[i.id]);
   });
   UPGRADES.forEach(u => {
-    state.bought[u.id] = !!(s.bought && s.bought[u.id]);
+    state.bought[u.id] = Number(s.bought && s.bought[u.id]) || 0;
   });
   state.clicks = Number(s.clicks) || 0;
   ACHIEVEMENTS.forEach(a => { state.ach[a.id] = !!(s.ach && s.ach[a.id]); });
