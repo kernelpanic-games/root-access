@@ -7,7 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <script>
+    const BUILD = 5;   // bump this one number on every push
+    document.write('<link rel="stylesheet" href="style.css?v=' + BUILD + '">');
+  </script>
 </head>
 <body>
     <canvas id="rain"></canvas>
@@ -85,7 +88,7 @@
       </svg>
       <div class="hint">click to hack</div>
       <div class="tier-name" id="tier-name">old laptop</div>
-      <div class="muted" id="ver">build v2</div>
+      <div class="muted" id="ver">build v3</div>
     </section>
 
     <section class="panel setup">
@@ -146,7 +149,10 @@
     </div>
   </div>
 
-  <script src="fx.js?v=2"></script>
-  <script src="game.js?v=2"></script>
+  <script>
+    document.getElementById('ver').textContent = 'build v' + BUILD;
+    document.write('<script src="fx.js?v=' + BUILD + '"><\/script>');
+    document.write('<script src="game.js?v=' + BUILD + '"><\/script>');
+  </script>
 </body>
 </html>
