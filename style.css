@@ -424,3 +424,16 @@ body { font-family: var(--ui); }
   font-size: 13px; text-decoration: underline; cursor: pointer;
 }
 .linkbtn:hover { color: var(--green); }
+/* themed scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--green) #031a0a; }
+
+/* older browsers */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #031a0a; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line); border-radius: 4px;
+    box-shadow: 0 0 6px var(--glow);
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--green); }
+}

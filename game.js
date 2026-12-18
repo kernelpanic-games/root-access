@@ -248,7 +248,7 @@ function updateItems() {
     btn.querySelector('.name').textContent = seen ? item.name : '???';
     btn.querySelector('.owned').textContent = 'x' + state.owned[item.id];
     btn.querySelector('.price').textContent = fmt(c) + ' data';
-    btn.querySelector('.rate').textContent = seen ? '+' + fmtRate(item.dps * mult()) + '/s each' : 'locked';
+    btn.querySelector('.rate').textContent = seen ? '+' + fmtRate(item.dps) + '/s each' : 'locked';
   });
 }
 
