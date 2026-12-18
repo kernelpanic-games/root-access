@@ -268,3 +268,12 @@ body::after {
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 .btn:disabled:hover { color: var(--dim); border-color: var(--line); }
 .btn.armed { color: #ff3df2; border-color: #ff3df2; }
+/* keep the layout stable no matter what text changes */
+.layout > * { min-height: 0; }
+.setup { overflow: hidden; }
+#setup-list { flex: 1; min-height: 0; overflow-y: auto; }
+.prestige { flex-shrink: 0; }
+.prestige .btn {
+  height: 38px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.keys-line { min-height: 18px; }
