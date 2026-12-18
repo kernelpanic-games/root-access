@@ -205,6 +205,7 @@ function buyUpgrade(u) {
   state.data -= c;
   state.bought[u.id] = upCount(u) + 1;
   recalcAll();
+  updateSetup();
   fx.buy();
   render();
 }
@@ -340,16 +341,35 @@ function checkAch() {
 function updateSetup() {
   const box = document.getElementById('setup-list');
   const mine = ITEMS.filter(i => state.owned[i.id] > 0);
-  if (!mine.length) {
+  const ups = UPGRADES.filter(u => upCount(u) > 0);
+  if (!mine.length && !ups.length) {
     box.innerHTML = '<p class="muted">nothing yet. open the shop.</p>';
     return;
   }
-  box.innerHTML = mine.map(i => `
-    <div class="setup-row">
-      <span>${i.name}</span>
-      <span>x${state.owned[i.id]}</span>
-      <span class="rate">+${fmtRate(i.dps * state.owned[i.id] * mult())}/s</span>
-    </div>`).join('');
+  let html = '';
+  if (mine.length) {
+    html += '<div class="setup-head">auto</div>' + mine.map(i => `
+      <div class="setup-row">
+        <span>${i.name}</span>
+        <span>x${state.owned[i.id]}</span>
+        <span class="rate">+${fmtRate(i.dps * state.owned[i.id] * mult())}/s</span>
+      </div>`).join('');
+  }
+  if (ups.length) {
+    html += '<div class="setup-head">click</div>' + ups.map(u => {
+      const n = upCount(u);
+      const eff = u.pct
+        ? '+' + Math.round(u.pct * 100) + '% dps'
+        : '+' + fmtRate(u.add * n * mult()) + '/click';
+      return `
+      <div class="setup-row">
+        <span>${u.name}</span>
+        <span>x${n}</span>
+        <span class="rate">${eff}</span>
+      </div>`;
+    }).join('');
+  }
+  box.innerHTML = html;
 }
 
 // ---- saving ----
