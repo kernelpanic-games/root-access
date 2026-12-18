@@ -359,3 +359,14 @@ body::after {
 }
 .lb-row .lb-score { color: var(--cyan); text-align: right; }
 .lb-row.me { color: var(--green); background: rgba(57, 255, 122, .08); }
+/* comic fonts (terminal stays monospace) */
+:root {
+  --ui: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive;
+  --mono: 'Courier New', monospace;
+}
+body { font-family: var(--ui); }
+.logo, .tier-name { font-family: 'Bangers', var(--ui); letter-spacing: 3px; }
+.logo { font-size: 30px; }
+.tier-name { font-size: 15px; }
+.log, .term-in, .target, .save-text { font-family: var(--mono); }
+.muted, .item-bottom, .setup-row, .lb-row { font-size: 14px; }
