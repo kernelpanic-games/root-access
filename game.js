@@ -676,7 +676,17 @@ async function submitScore() {
         p_run: Math.min(state.run, state.total),
       }),
     });
-    if (!res.ok) lbMsg.textContent = 'score not sent (error ' + res.status + ')';
+    if (!res.ok) {
+      const body = await res.text();
+      if (body.includes('name rejected')) {
+        lbMsg.textContent = 'that name is not allowed. pick another.';
+        player.name = '';
+        savePlayer();
+        fx.error();
+      } else {
+        lbMsg.textContent = 'score not sent (error ' + res.status + ')';
+      }
+    }
   } catch (e) {
     lbMsg.textContent = 'offline: score not sent';
   }
