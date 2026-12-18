@@ -48,30 +48,39 @@ const fx = (() => {
   }
 
   function startHum() {
-    const len = ctx.sampleRate * 2;
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    const f = ctx.createBiquadFilter();
-    f.type = 'lowpass';
-    f.frequency.value = 220;
     humGain = ctx.createGain();
-    humGain.gain.value = muted ? 0 : 0.04;
-    src.connect(f).connect(humGain).connect(ctx.destination);
-    src.start();
+    humGain.gain.value = muted ? 0 : 0.02;
+    humGain.connect(ctx.destination);
+
+    const bus = ctx.createGain();
+    bus.gain.value = 0.8;
+    bus.connect(humGain);
+
+    [110, 165].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = f;
+      o.detune.value = i ? 5 : -5;
+      o.connect(bus);
+      o.start();
+    });
+
+    // very slow swell so it isn't a flat tone
+    const lfo = ctx.createOscillator();
+    const lg = ctx.createGain();
+    lfo.frequency.value = 0.12;
+    lg.gain.value = 0.2;
+    lfo.connect(lg).connect(bus.gain);
+    lfo.start();
   }
 
   return {
     unlock: ensure,
     click() {
       const now = performance.now();
-      if (now - (this._last || 0) < 45) return;   // no machine-gun noise
+      if (now - (this._last || 0) < 45) return;
       this._last = now;
-      noise(0.03, 0.1, 1800 + Math.random() * 700);
-      tone(170 + Math.random() * 50, 0.05, 'triangle', 0.05, 100);
+      tone(420 + Math.random() * 60, 0.05, 'sine', 0.07, 200);
     },
     buy() {
       tone(660, 0.1, 'triangle', 0.05);
@@ -93,7 +102,7 @@ const fx = (() => {
     },
     toggle() {
       muted = !muted;
-      if (humGain) humGain.gain.value = muted ? 0 : 0.04;
+      if (humGain) humGain.gain.value = muted ? 0 : 0.02;
       return !muted;   // true = sound on
     },
     burst(parent, x, y) {
