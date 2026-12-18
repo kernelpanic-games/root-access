@@ -371,3 +371,27 @@ body { font-family: var(--ui); }
 .log, .term-in, .target, .save-text { font-family: var(--mono); }
 .muted, .item-bottom, .setup-row, .lb-row { font-size: 14px; }
 .logo { font-family: 'Orbitron', var(--mono); font-size: 22px; letter-spacing: 4px; }
+/* command buttons */
+.cmd-row { display: flex; gap: 8px; margin-top: 8px; }
+.cmd-row .btn { flex: 1; }
+
+/* phones */
+@media (max-width: 800px) {
+  .topbar { flex-wrap: wrap; padding: 8px 12px; gap: 6px 8px; }
+  .logo { font-size: 18px; letter-spacing: 2px; }
+  .stats { order: 3; width: 100%; justify-content: space-between; font-size: 15px; }
+  .btns { gap: 6px; }
+  .shop-btn { width: 40px; height: 40px; }
+  .layout { padding: 10px 12px; gap: 12px; }
+  .laptop { max-width: 280px; }
+  #setup-list { max-height: 220px; }
+  .modal-box { max-height: 88vh; padding: 12px; }
+  .lb-name { flex-wrap: wrap; }
+  .lb-name .term-in { min-width: 0; }
+  .toast { top: 96px; max-width: 90vw; text-align: center; }
+  .toast.ach { top: 146px; }
+  .item, .tab, .btn, .close, .lb-tab { min-height: 44px; }
+  .bonus { padding: 14px 18px; font-size: 15px; }
+  .term-in, .save-text { font-size: 16px; }
+  .setup-row { grid-template-columns: 1fr 44px 84px; }
+}

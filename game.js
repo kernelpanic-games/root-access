@@ -916,6 +916,13 @@ const COMMANDS = {
 };
 
 cmdEl.addEventListener('keydown', e => {
+  // tap buttons for commands (phones)
+  document.querySelectorAll('[data-cmd]').forEach(b => {
+    b.onclick = () => {
+      logLine('> ' + b.dataset.cmd);
+      COMMANDS[b.dataset.cmd]();
+    };
+  });
   if (e.key !== 'Enter') return;
   const word = cmdEl.value.trim().toLowerCase();
   cmdEl.value = '';

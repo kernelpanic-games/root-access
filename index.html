@@ -42,7 +42,12 @@
         <div>[+] session opened</div>
         <div class="muted">[*] type help for commands</div>
       </div>
-      <input class="term-in" id="cmd" placeholder="type: help, scan, boost" autocomplete="off" spellcheck="false">
+      <input class="term-in" id="cmd" placeholder="type: help, scan, boost" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send">
+      <div class="cmd-row">
+        <button class="btn" data-cmd="scan">scan</button>
+        <button class="btn" data-cmd="boost">boost</button>
+        <button class="btn" data-cmd="help">help</button>
+      </div>
     </section>
 
     <section class="center">
