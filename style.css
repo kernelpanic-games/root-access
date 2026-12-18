@@ -398,3 +398,11 @@ body { font-family: var(--ui); }
 @media (max-width: 800px) {
   #cmd { display: none; }
 }
+/* logo + version label */
+.brand { display: flex; align-items: baseline; gap: 8px; }
+#ver { font-size: 11px; opacity: .7; }
+
+/* speaker icon states */
+#snd-btn.off { opacity: .55; text-decoration: none; }
+#snd-btn:not(.off) .mute-x { display: none; }
+#snd-btn.off .waves { display: none; }
