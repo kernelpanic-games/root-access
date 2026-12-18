@@ -27,13 +27,20 @@ const ITEMS = [
 ];
 
 const UPGRADES = [
-  { id: 'keyboard', name: 'Mechanical keyboard', cost: 100,     desc: 'Click +1 each',     add: 1,    rep: true },
-  { id: 'monitors', name: 'Dual monitors',       cost: 500,     desc: 'Click +6 each',     add: 6,    rep: true },
-  { id: 'distro',   name: 'Custom Linux distro', cost: 5000,    desc: 'Click +40 each',    add: 40,   rep: true },
-  { id: 'zeroday',  name: 'Zero-day script',     cost: 25000,   desc: 'One-time: clicks give +10% of Data/sec', pct: 0.10 },
-  { id: 'exploit',  name: 'Exploit kit',         cost: 100000,  desc: 'Click +400 each',   add: 400,  rep: true },
-  { id: 'neural',   name: 'Neural interface',    cost: 1000000, desc: 'Click +2,500 each', add: 2500, rep: true },
-  { id: 'rootkit',  name: 'Root kit',            cost: 5000000, desc: 'One-time: clicks give +30% of Data/sec', pct: 0.30 },
+  { id: 'keyboard', name: 'Mechanical keyboard', cost: 100,           desc: 'Click +1 each',        add: 1,         rep: true },
+  { id: 'monitors', name: 'Dual monitors',       cost: 500,           desc: 'Click +6 each',        add: 6,         rep: true },
+  { id: 'distro',   name: 'Custom Linux distro', cost: 5000,          desc: 'Click +40 each',       add: 40,        rep: true },
+  { id: 'exploit',  name: 'Exploit kit',         cost: 100000,        desc: 'Click +400 each',      add: 400,       rep: true },
+  { id: 'zeroday',  name: 'Zero-day script',     cost: 500000,        desc: 'One-time: clicks give +1% of Data/sec', pct: 0.01 },
+  { id: 'neural',   name: 'Neural interface',    cost: 1000000,       desc: 'Click +2,500 each',    add: 2500,      rep: true },
+  { id: 'fpga',     name: 'FPGA rig',            cost: 10000000,      desc: 'Click +16K each',      add: 16000,     rep: true },
+  { id: 'rootkit',  name: 'Root kit',            cost: 50000000,      desc: 'One-time: clicks give +3% of Data/sec', pct: 0.03 },
+  { id: 'asic',     name: 'Custom ASIC',         cost: 100000000,     desc: 'Click +100K each',     add: 100000,    rep: true },
+  { id: 'relay',    name: 'Satellite relay',     cost: 1000000000,    desc: 'Click +700K each',     add: 700000,    rep: true },
+  { id: 'chain',    name: 'Zero-click chain',    cost: 5000000000,    desc: 'One-time: clicks give +6% of Data/sec', pct: 0.06 },
+  { id: 'mesh',     name: 'Planetary mesh',      cost: 10000000000,   desc: 'Click +4.5M each',     add: 4500000,   rep: true },
+  { id: 'simhook',  name: 'Sim injector',        cost: 100000000000,  desc: 'Click +30M each',      add: 30000000,  rep: true },
+  { id: 'realhook', name: 'Reality hook',        cost: 1000000000000, desc: 'Click +200M each',     add: 200000000, rep: true },
 ];
 const UP_GROWTH = 1.25;   // price growth per repeat buy
 
