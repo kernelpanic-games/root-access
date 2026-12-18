@@ -618,7 +618,7 @@ let curTier = -1;
 
 function updateTier() {
   let t = 0;
-  TIERS.forEach((x, i) => { if (state.total >= x.at) t = i; });
+  TIERS.forEach((x, i) => { if (state.run >= x.at) t = i; });
   if (t === curTier) return;
   if (curTier !== -1 && t > curTier) {
     logLine('[+] hardware upgraded: ' + TIERS[t].name);
