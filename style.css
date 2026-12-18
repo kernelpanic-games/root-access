@@ -370,3 +370,4 @@ body { font-family: var(--ui); }
 .tier-name { font-size: 15px; }
 .log, .term-in, .target, .save-text { font-family: var(--mono); }
 .muted, .item-bottom, .setup-row, .lb-row { font-size: 14px; }
+.logo { font-family: 'Orbitron', var(--mono); font-size: 22px; letter-spacing: 4px; }
