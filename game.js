@@ -627,16 +627,16 @@ function bonusTick(dt) {
 
 // ---- terminal: breach targets + commands ----
 const TARGETS = [
-  { name: 'wifi.router', size: 1 },
-  { name: 'cafe.pos',    size: 1.3 },
-  { name: 'school.db',   size: 1.8 },
-  { name: 'bank.db',     size: 2.5 },
-  { name: 'gov.vault',   size: 4 },
+  { name: 'wifi.router', size: 1,   pay: 1   },   // quick, small
+  { name: 'cafe.pos',    size: 1.3, pay: 2   },   // decent
+  { name: 'school.db',   size: 1.8, pay: 1.8 },   // meh, slow for the pay
+  { name: 'bank.db',     size: 2.5, pay: 5   },   // juicy
+  { name: 'gov.vault',   size: 4,   pay: 7   },   // slow but huge
 ];
 const CLICK_PTS = 0.01;     // progress per click (size-1 target)
 const PASSIVE_PTS = 0.008;  // progress per second while you have income
-const BOOST_UNLOCK = 50;    // clicks needed to unlock boost
-const BOOST_LEN = 10, BOOST_CD = 30, BOOST_MULT = 3, SCAN_CD = 15;
+const BOOST_UNLOCK = 150;   // clicks needed to unlock boost
+const BOOST_LEN = 10, BOOST_CD = 60, BOOST_MULT = 3, SCAN_CD = 15;
 
 const tNameEl = document.getElementById('target-name');
 const tRewardEl = document.getElementById('target-reward');
@@ -654,7 +654,7 @@ function pickTarget(exclude) {
 }
 
 function targetReward() {
-  return Math.max(state.dps * 90, clickGain() * 60) * target.size;
+  return Math.max(state.dps * 90, clickGain() * 60) * target.pay;
 }
 
 function addProgress(pts) {
@@ -677,7 +677,10 @@ function updateBreach() {
   tRewardEl.textContent = 'reward ' + fmt(targetReward());
   tBarEl.style.transform = 'scaleX(' + Math.min(progress, 1) + ')';
   tBarEl.classList.toggle('boosted', boostLeft > 0);
-  tPctEl.textContent = Math.floor(progress * 100) + '% breached' +
+  const speed = boostLeft > 0 ? BOOST_MULT : 1;
+  const perSec = state.dps > 0 ? PASSIVE_PTS * speed / target.size : 0;
+  const eta = perSec > 0 ? fmtTime((1 - progress) / perSec) : 'needs income';
+  tPctEl.textContent = Math.floor(progress * 100) + '% breached  |  idle ETA ' + eta +
     (boostLeft > 0 ? '   [BOOST ' + Math.ceil(boostLeft) + 's]' : '');
 }
 
@@ -692,14 +695,15 @@ function breachTick(dt) {
 const COMMANDS = {
   help() {
     logLine('[*] commands:');
-    logLine('    scan  - switch target');
+    logLine('    scan  - new target (resets progress)');
     logLine('    boost - 3x breach speed');
   },
   scan() {
     if (scanCd > 0) { logLine('[-] scan cooling down: ' + Math.ceil(scanCd) + 's'); return; }
     target = pickTarget(target);
+    progress = 0;
     scanCd = SCAN_CD;
-    logLine('[*] new target: ' + target.name + ' (progress kept)');
+    logLine('[*] new target: ' + target.name + ' (progress reset)');
   },
   boost() {
     if (state.clicks < BOOST_UNLOCK) {
