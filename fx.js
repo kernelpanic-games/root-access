@@ -1,7 +1,11 @@
 // ---- sound ----
 const fx = (() => {
   let ctx = null;
-  let muted = false;
+  let mode = 1;   // 0 = effects + ambient, 1 = effects only, 2 = off
+  try {
+    const saved = localStorage.getItem('rootaccess_sound');
+    if (saved !== null && Number(saved) >= 0 && Number(saved) <= 2) mode = Number(saved);
+  } catch (e) {}
   let humGain = null;
 
   function ensure() {
@@ -14,7 +18,7 @@ const fx = (() => {
   }
 
   function tone(freq, dur, type, vol, endFreq) {
-    if (muted) return;
+    if (mode === 2) return;
     const c = ensure();
     const o = c.createOscillator();
     const g = c.createGain();
@@ -29,7 +33,7 @@ const fx = (() => {
   }
 
   function noise(dur, vol, freq) {
-    if (muted) return;
+    if (mode === 2) return;
     const c = ensure();
     const len = Math.floor(c.sampleRate * dur);
     const buf = c.createBuffer(1, len, c.sampleRate);
@@ -49,7 +53,7 @@ const fx = (() => {
 
   function startHum() {
     humGain = ctx.createGain();
-    humGain.gain.value = muted ? 0 : 0.02;
+    humGain.gain.value = mode === 0 ? 0.02 : 0;
     humGain.connect(ctx.destination);
 
     const bus = ctx.createGain();
@@ -100,10 +104,12 @@ const fx = (() => {
       tone(659, 0.4, 'triangle', 0.035);
       tone(784, 0.4, 'triangle', 0.035);
     },
-    toggle() {
-      muted = !muted;
-      if (humGain) humGain.gain.value = muted ? 0 : 0.02;
-      return !muted;   // true = sound on
+    mode: () => mode,
+    cycle() {
+      mode = (mode + 1) % 3;
+      try { localStorage.setItem('rootaccess_sound', String(mode)); } catch (e) {}
+      if (humGain) humGain.gain.value = mode === 0 ? 0.02 : 0;
+      return mode;
     },
     burst(parent, x, y) {
       const chars = '{}<>/;$#';
@@ -132,8 +138,21 @@ const fx = (() => {
 document.addEventListener('pointerdown', () => fx.unlock(), { once: true });
 
 const sndBtn = document.getElementById('snd-btn');
+const SND_LABELS = ['sound: effects + ambient', 'sound: effects only', 'sound: off'];
+
+function showSndMode() {
+  const m = fx.mode();
+  sndBtn.classList.remove('m0', 'm1', 'm2');
+  sndBtn.classList.add('m' + m);
+  sndBtn.title = SND_LABELS[m];
+}
+showSndMode();
+
 sndBtn.addEventListener('click', () => {
-  sndBtn.classList.toggle('off', !fx.toggle());
+  fx.cycle();
+  showSndMode();
+  if (fx.mode() !== 2) fx.buy();
+  if (typeof logLine === 'function') logLine('[*] ' + SND_LABELS[fx.mode()]);
 });
 
 // ---- falling code background ----

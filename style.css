@@ -437,3 +437,9 @@ body { font-family: var(--ui); }
   }
   ::-webkit-scrollbar-thumb:hover { background: var(--green); }
 }
+/* 3-state speaker */
+#snd-btn .mute-x { display: none; }
+#snd-btn.m1 .w2 { display: none; }
+#snd-btn.m2 .w1, #snd-btn.m2 .w2 { display: none; }
+#snd-btn.m2 .mute-x { display: block; }
+#snd-btn.m2 { opacity: .55; }
