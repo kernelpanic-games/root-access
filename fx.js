@@ -104,6 +104,10 @@ const fx = (() => {
       tone(659, 0.4, 'triangle', 0.035);
       tone(784, 0.4, 'triangle', 0.035);
     },
+    crit() {
+      tone(880, 0.08, 'triangle', 0.06, 1760);
+      setTimeout(() => tone(1320, 0.14, 'triangle', 0.05, 1980), 60);
+    },
     mode: () => mode,
     cycle() {
       mode = (mode + 1) % 3;

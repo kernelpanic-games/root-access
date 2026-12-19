@@ -93,7 +93,10 @@ ACHIEVEMENTS.forEach(a => { state.ach[a.id] = false; });
 const KEY_BONUS = 0.02;   // +2% income per root key
 const KEY_DIV = 1e9;      // run earnings needed for the first key
 
-function mult() { return 1 + KEY_BONUS * state.keys; }
+const TROPHY_BONUS = 0.01;   // +1% income per trophy
+
+function trophyCount() { return ACHIEVEMENTS.filter(a => state.ach[a.id]).length; }
+function mult() { return 1 + KEY_BONUS * state.keys + TROPHY_BONUS * trophyCount(); }
 function keysGain() { return Math.floor(Math.cbrt(state.run / KEY_DIV)); }
 function earn(n) { state.data += n; state.run += n; state.total += n; }
 ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
@@ -144,9 +147,9 @@ function render() {
   updateTier();
 }
 
-function floatText(text, x, y) {
+function floatText(text, x, y, cls) {
   const el = document.createElement('span');
-  el.className = 'float';
+  el.className = 'float' + (cls ? ' ' + cls : '');
   el.textContent = text;
   el.style.left = x + 'px';
   el.style.top = y + 'px';
@@ -155,17 +158,21 @@ function floatText(text, x, y) {
 }
 
 const laptopEl = document.getElementById('laptop');
+const CRIT_CHANCE = 0.05, CRIT_MULT = 5;
+
 laptopEl.addEventListener('click', e => {
   state.clicks++;
-  const gain = clickGain();
+  const crit = Math.random() < CRIT_CHANCE;
+  const gain = clickGain() * (crit ? CRIT_MULT : 1);
   earn(gain);
   addProgress(CLICK_PTS);
   render();
   const r = center.getBoundingClientRect();
   const x = e.clientX - r.left;
   const y = e.clientY - r.top;
-  floatText('+' + fmtRate(gain), x, y);
+  floatText((crit ? 'CRIT +' : '+') + fmtRate(gain), x, y, crit ? 'crit' : '');
   fx.click();
+  if (crit) { fx.crit(); fx.burst(center, x, y); }
   fx.burst(center, x, y);
   fx.glitch(laptopEl);
 });
@@ -320,10 +327,11 @@ function updateTrophyTab() {
 
 function unlockToast(a) {
   fx.trophy();
-  logLine('[+] trophy unlocked: ' + a.name);
+  const bonus = '+' + Math.round(TROPHY_BONUS * 100) + '% income';
+  logLine('[+] trophy unlocked: ' + a.name + ' (' + bonus + ')');
   const t = document.createElement('div');
   t.className = 'toast ach';
-  t.textContent = 'TROPHY: ' + a.name;
+  t.textContent = 'TROPHY: ' + a.name + '  (' + bonus + ')';
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 5000);
 }
@@ -335,6 +343,8 @@ function checkAch() {
     unlockToast(a);
     updateTrophyTab();
     if (activeTab === 'ach') updateAch();
+    recalcAll();
+    updateSetup();
   });
 }
 
@@ -584,7 +594,8 @@ let prestigeTimer = null;
 
 function updatePrestige() {
   const gain = keysGain();
-  keysLine.textContent = 'root keys: ' + fmt(state.keys) + '  (+' + Math.round(state.keys * KEY_BONUS * 100) + '% income)';
+  keysLine.textContent = 'keys ' + fmt(state.keys) + ' (+' + Math.round(state.keys * KEY_BONUS * 100) +
+    '%)  ·  trophies ' + trophyCount() + ' (+' + Math.round(trophyCount() * TROPHY_BONUS * 100) + '%)';
   prestigeBtn.disabled = gain < 1;
   if (!prestigeBtn.classList.contains('armed')) {
     prestigeBtn.textContent = gain < 1
