@@ -521,3 +521,9 @@ body { font-size: 17px; }
 
 /* next step line */
 .goal { font-size: 17px; color: var(--cyan); text-align: center; max-width: 92%; min-height: 26px; }
+/* unlocks */
+.hide { display: none !important; }
+.lock-msg { display: none; text-align: center; margin: auto; color: var(--dim); font-size: 16px; line-height: 1.6; }
+.lock-msg b { color: var(--cyan); letter-spacing: 2px; }
+.terminal.locked .lock-msg { display: block; }
+.terminal.locked > :not(h2):not(.lock-msg) { display: none; }

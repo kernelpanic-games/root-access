@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
   <script>
-    const BUILD = 20;   // bump this one number on every push
+    const BUILD = 21;   // bump this one number on every push
     document.write('<link rel="stylesheet" href="style.css?v=' + BUILD + '">');
   </script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "844985814bf64507a8af7a4378b0ab46"}'></script><!-- End Cloudflare Web Analytics -->
@@ -75,6 +75,7 @@
   <main class="layout">
     <section class="panel terminal">
       <h2>terminal</h2>
+      <div class="lock-msg"><b>[ LOCKED ]</b><br>Earn 1K data to unlock breach targets and commands.</div>
       <div class="target">
         <div class="target-row"><span id="target-name">target: ...</span><span class="cyan" id="target-reward">reward 0</span></div>
         <div class="bar"><div class="bar-fill" id="target-bar"></div></div>
@@ -227,11 +228,9 @@
       </div>
       <ol class="howto">
         <li><b>Click the laptop</b> to earn data.</li>
-        <li><b>Open the shop</b> (bag icon). Auto items earn data every second, click upgrades make each click bigger.</li>
-        <li><b>Breach targets</b> in the terminal: the bar fills from your clicks and passive income, and a full bar pays out big. <b>scan</b> swaps the target, <b>boost</b> (unlocks at 150 clicks) speeds it up.</li>
-        <li><b>Grab the pink [ ANOMALY ]</b> when it pops up for a bonus.</li>
-        <li><b>Rebirth</b> once you've earned 1B in a run. You restart but keep your <b>root keys</b>: spend them on permanent perks in the shop's Keys tab, and your lifetime keys also boost income (+1% each).</li>
-        <li><b>Compete:</b> pick a name in the trophy menu to join the leaderboard. Use the save icon to back up your progress.</li>
+        <li><b>Open the Shop</b> (top right) to buy things that earn data for you.</li>
+        <li><b>Keep playing.</b> New features unlock as you earn, like a hacking terminal, anomalies and rebirth. The line under the laptop tells you what to do next.</li>
+        <li><b>Compete:</b> pick a name in the Leaderboard menu to join the ranks, and use Save to back up your progress.</li>
       </ol>
       <button class="btn" id="help-ok">Got it</button>
     </div>

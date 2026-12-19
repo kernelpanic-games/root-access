@@ -181,6 +181,7 @@ function render() {
   checkAch();
   updatePrestige();
   updateTier();
+  updateUnlocks();
   updateGoal();
 }
 
@@ -936,7 +937,7 @@ function currentGoal() {
   }
   if (items < 5) return { text: 'Buy more items in the shop. They earn data every second', shop: false };
   if (ups === 0) return { text: 'Try the Click tab in the shop. Upgrades make every click bigger', shop: false };
-  if (state.run < 1e6) return { text: 'Terminal (left): fill the target bar for a big payout. scan swaps the target', shop: false };
+    if (UNLOCKS.terminal() && state.run < 1e6) return { text: 'Terminal (left): fill the target bar for a big payout. scan swaps the target', shop: false };
   if (state.prestiges === 0 && keysGain() >= 1) return { text: 'You can Rebirth now! It restarts your run but gives keys for permanent perks', shop: false };
   if (state.prestiges === 0 && state.run >= 5e8) return { text: 'Almost there: earn 1B data in one run, then Rebirth for permanent perks', shop: false };
   if (state.keys > 0 && PERKS.some(p => !perkMaxed(p) && state.keys >= perkCost(p))) {
@@ -949,6 +950,46 @@ function updateGoal() {
   const g = currentGoal();
   if (g.text !== lastGoal) { goalEl.textContent = g.text; lastGoal = g.text; }
   shopBtnEl.classList.toggle('attn', g.shop);
+}
+
+// ---- progressive unlocks ----
+const UNLOCKS = {
+  terminal: () => state.total >= 1e3,
+  hardware: () => state.total >= 1e5,
+  rebirth:  () => state.total >= 1e8 || state.prestiges > 0,
+  keys:     () => state.prestiges > 0,
+};
+const UNLOCK_MSG = {
+  terminal: 'TERMINAL unlocked: breach targets for big payouts',
+  hardware: 'HARDWARE bonuses unlocked: upgrade your laptop for perks',
+  rebirth:  'REBIRTH unlocked: earn 1B in one run to get keys for permanent perks',
+  keys:     'KEYS SHOP unlocked: spend keys on permanent perks',
+};
+let seenUnlocks = null;
+
+function announceUnlock(k) {
+  fx.trophy();
+  logLine('[+] ' + UNLOCK_MSG[k]);
+  const t = document.createElement('div');
+  t.className = 'toast ach';
+  t.textContent = UNLOCK_MSG[k];
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 6000);
+}
+
+function updateUnlocks() {
+  const now = {};
+  Object.keys(UNLOCKS).forEach(k => { now[k] = UNLOCKS[k](); });
+  if (seenUnlocks) {
+    Object.keys(now).forEach(k => { if (now[k] && !seenUnlocks[k]) announceUnlock(k); });
+  }
+  seenUnlocks = now;
+  document.querySelector('.terminal').classList.toggle('locked', !now.terminal);
+  document.getElementById('tier-active').classList.toggle('hide', !now.hardware);
+  document.getElementById('tier-perk').classList.toggle('hide', !now.hardware);
+  document.querySelector('.prestige').classList.toggle('hide', !now.rebirth);
+  document.querySelector('[data-tab="keys"]').classList.toggle('hide', !now.keys);
+  if (!now.keys && activeTab === 'keys') showTab('auto');
 }
 
 load();
@@ -1009,7 +1050,7 @@ function spawnBonus() {
 }
 
 function bonusTick(dt) {
-  if (document.hidden || bonusEl) return;
+  if (!UNLOCKS.terminal() || document.hidden || bonusEl) return;
   bonusTimer -= dt;
   if (bonusTimer <= 0) spawnBonus();
 }
@@ -1047,6 +1088,7 @@ function targetReward() {
 }
 
 function addProgress(pts) {
+  if (!UNLOCKS.terminal()) return;
   const speed = boostLeft > 0 ? BOOST_MULT : 1;
   progress += pts * speed / target.size;
   if (progress >= 1) breach();
