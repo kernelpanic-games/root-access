@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
   <script>
-    const BUILD = 12;   // bump this one number on every push
+    const BUILD = 13;   // bump this one number on every push
     document.write('<link rel="stylesheet" href="style.css?v=' + BUILD + '">');
   </script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "844985814bf64507a8af7a4378b0ab46"}'></script><!-- End Cloudflare Web Analytics -->
@@ -90,6 +90,31 @@
 
     <section class="center">
       <svg class="laptop" id="laptop" viewBox="0 0 260 175" role="img" aria-label="Click to hack">
+        <defs>
+          <linearGradient id="rgb" x1="0" x2="1">
+            <stop offset="0" stop-color="#ff3df2"/>
+            <stop offset=".5" stop-color="#00f0ff"/>
+            <stop offset="1" stop-color="#39ff7a"/>
+          </linearGradient>
+          <radialGradient id="auraGlow">
+            <stop offset="0" stop-color="currentColor" stop-opacity=".6"/>
+            <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+          </radialGradient>
+          <clipPath id="clipBack"><rect x="-60" y="-60" width="380" height="142"/></clipPath>
+          <clipPath id="clipFront"><rect x="-60" y="82" width="380" height="140"/></clipPath>
+        </defs>
+        <circle class="fx-glow" cx="130" cy="82" r="120" fill="url(#auraGlow)"/>
+        <ellipse class="aura" cx="130" cy="82" rx="122" ry="76"/>
+        <g class="orbA" transform="rotate(-16 130 82)" clip-path="url(#clipBack)">
+          <ellipse class="orbit" cx="130" cy="82" rx="135" ry="34"/>
+          <circle r="4" fill="#00f0ff"><animateMotion dur="8s" repeatCount="indefinite" path="M-5 82a135 34 0 1 1 270 0a135 34 0 1 1-270 0"/></circle>
+          <circle r="4" fill="#ff3df2"><animateMotion dur="8s" begin="-4s" repeatCount="indefinite" path="M-5 82a135 34 0 1 1 270 0a135 34 0 1 1-270 0"/></circle>
+        </g>
+        <g class="orbB" transform="rotate(16 130 82)" clip-path="url(#clipBack)">
+          <ellipse class="orbit" cx="130" cy="82" rx="135" ry="34"/>
+          <circle r="3" fill="#fff"><animateMotion dur="6s" repeatCount="indefinite" path="M-5 82a135 34 0 1 0 270 0a135 34 0 1 0-270 0"/></circle>
+          <circle r="3" fill="#fff"><animateMotion dur="6s" begin="-3s" repeatCount="indefinite" path="M-5 82a135 34 0 1 0 270 0a135 34 0 1 0-270 0"/></circle>
+        </g>
         <rect x="40" y="10" width="180" height="108" rx="6" fill="#0b140d" stroke="#00ff66" stroke-width="1.5"/>
         <rect x="52" y="24" width="90" height="5" rx="2" fill="#00ff66"/>
         <rect x="60" y="38" width="120" height="5" rx="2" fill="#1f8f4f"/>
@@ -101,25 +126,22 @@
         <rect x="30" y="128" width="200" height="4" rx="1" fill="#1f3d2a"/>
         <rect x="30" y="136" width="200" height="4" rx="1" fill="#1f3d2a"/>
         <rect x="105" y="143" width="50" height="3" rx="1" fill="#00ff66"/>
-        <defs>
-          <linearGradient id="rgb" x1="0" x2="1">
-            <stop offset="0" stop-color="#ff3df2"/>
-            <stop offset=".5" stop-color="#00f0ff"/>
-            <stop offset="1" stop-color="#39ff7a"/>
-          </linearGradient>
-        </defs>
         <rect class="fx-strip" x="20" y="154" width="220" height="4" rx="2" fill="url(#rgb)"/>
         <g class="fx-leds">
           <rect x="204" y="24" width="8" height="5" rx="1" fill="#00f0ff"/>
           <rect x="204" y="38" width="8" height="5" rx="1" fill="#39ff7a"/>
           <rect x="204" y="52" width="8" height="5" rx="1" fill="#ff3df2"/>
         </g>
-        <ellipse class="halo" cx="130" cy="88" rx="124" ry="80" fill="none"/>
-        <g class="fx-orbit">
-          <circle cx="130" cy="2" r="3" fill="#00f0ff"/>
-          <circle cx="130" cy="174" r="3" fill="#ff3df2"/>
+        <g class="orbA" transform="rotate(-16 130 82)" clip-path="url(#clipFront)">
+          <ellipse class="orbit" cx="130" cy="82" rx="135" ry="34"/>
+          <circle r="4" fill="#00f0ff"><animateMotion dur="8s" repeatCount="indefinite" path="M-5 82a135 34 0 1 1 270 0a135 34 0 1 1-270 0"/></circle>
+          <circle r="4" fill="#ff3df2"><animateMotion dur="8s" begin="-4s" repeatCount="indefinite" path="M-5 82a135 34 0 1 1 270 0a135 34 0 1 1-270 0"/></circle>
         </g>
-        <circle class="fx-core" cx="130" cy="64" r="26" fill="#ff3df2"/>
+        <g class="orbB" transform="rotate(16 130 82)" clip-path="url(#clipFront)">
+          <ellipse class="orbit" cx="130" cy="82" rx="135" ry="34"/>
+          <circle r="3" fill="#fff"><animateMotion dur="6s" repeatCount="indefinite" path="M-5 82a135 34 0 1 0 270 0a135 34 0 1 0-270 0"/></circle>
+          <circle r="3" fill="#fff"><animateMotion dur="6s" begin="-3s" repeatCount="indefinite" path="M-5 82a135 34 0 1 0 270 0a135 34 0 1 0-270 0"/></circle>
+        </g>
       </svg>
       <div class="hint">click to hack</div>
       <div class="tier-name" id="tier-name">old laptop</div>
