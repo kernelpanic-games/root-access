@@ -45,15 +45,15 @@ const UPGRADES = [
 const UP_GROWTH = 1.25;   // price growth per repeat buy
 // ---- key shop perks ----
 const PERKS = [
-  { id: 'lucky',     name: 'Lucky fingers',  desc: 'Crit chance +1%',            base: 1, growth: 1.5, max: 10, now: () => 'crit ' + Math.round(critChance() * 100) + '%' },
-  { id: 'heavy',     name: 'Heavy hitter',   desc: 'Crit multiplier +1x',        base: 2, growth: 1.6,          now: () => 'crit x' + critMult() },
-  { id: 'discount',  name: 'Bulk discount',  desc: 'Auto items cost 2% less',    base: 1, growth: 1.5, max: 10, now: () => '-' + 2 * perk('discount') + '%' },
-  { id: 'overclock', name: 'Overclock',      desc: 'Boost +2s longer, 4s less cooldown', base: 2, growth: 1.6, max: 5, now: () => boostLen() + 's / ' + boostCooldown() + 's cd' },
-  { id: 'magnet',    name: 'Anomaly magnet', desc: 'Anomalies come sooner, last longer', base: 2, growth: 1.5, max: 5, now: () => '-' + 8 * perk('magnet') + '% wait' },
+  { id: 'lucky',     name: 'Lucky fingers',  desc: 'Crit chance +1%',            base: 3,  growth: 1.5, max: 10, now: () => 'crit ' + Math.round(critChance() * 100) + '%' },
+  { id: 'heavy',     name: 'Heavy hitter',   desc: 'Crit multiplier +1x',        base: 2,  growth: 1.6,          now: () => 'crit x' + critMult() },
+  { id: 'discount',  name: 'Bulk discount',  desc: 'Auto items cost 2% less',    base: 4,  growth: 1.5, max: 10, now: () => '-' + 2 * perk('discount') + '%' },
+  { id: 'overclock', name: 'Overclock',      desc: 'Boost +2s longer, 4s less cooldown', base: 5, growth: 2, max: 5, now: () => boostLen() + 's / ' + boostCooldown() + 's cd' },
+  { id: 'magnet',    name: 'Anomaly magnet', desc: 'Anomalies come sooner, last longer', base: 4, growth: 2, max: 5, now: () => '-' + 8 * perk('magnet') + '% wait' },
   { id: 'head',      name: 'Head start',     desc: 'Start rebirths with data (x4 per level)', base: 2, growth: 1.7, now: () => fmt(headStart()) + ' data' },
-  { id: 'night',     name: 'Night shift',    desc: 'Offline earnings cap +2h',   base: 3, growth: 1.8, max: 4,  now: () => (offlineCap() / 3600) + 'h cap' },
-  { id: 'forge',     name: 'Key forge',      desc: '+10% keys per rebirth',      base: 3, growth: 1.7,          now: () => '+' + 10 * perk('forge') + '% keys' },
-  { id: 'tuning',    name: 'Kernel tuning',  desc: '+5% all income',             base: 5, growth: 2,            now: () => '+' + 5 * perk('tuning') + '% income' },
+  { id: 'night',     name: 'Night shift',    desc: 'Offline earnings cap +2h',   base: 12, growth: 2.5, max: 4,  now: () => (offlineCap() / 3600) + 'h cap' },
+  { id: 'forge',     name: 'Key forge',      desc: '+10% keys per rebirth',      base: 3,  growth: 1.7,          now: () => '+' + 10 * perk('forge') + '% keys' },
+  { id: 'tuning',    name: 'Kernel tuning',  desc: '+5% all income',             base: 5,  growth: 2,            now: () => '+' + 5 * perk('tuning') + '% income' },
 ];
 
 function perk(id) { return Number(state.perks[id]) || 0; }
