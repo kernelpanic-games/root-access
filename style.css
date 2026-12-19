@@ -528,3 +528,5 @@ body { font-size: 17px; }
 .lock-msg b { color: var(--cyan); letter-spacing: 2px; }
 .terminal.locked .lock-msg { display: block; }
 .terminal.locked > :not(h2):not(.lock-msg) { display: none; }
+.runstat { font-size: 15px; color: var(--dim); }
+#runv { font-size: 19px; color: var(--green); }

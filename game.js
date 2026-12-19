@@ -977,6 +977,9 @@ function announceUnlock(k) {
   setTimeout(() => t.remove(), 6000);
 }
 
+const runStatEl = document.getElementById('runstat');
+const runvEl = document.getElementById('runv');
+
 function updateUnlocks() {
   const now = {};
   Object.keys(UNLOCKS).forEach(k => { now[k] = UNLOCKS[k](); });
@@ -989,6 +992,8 @@ function updateUnlocks() {
   document.getElementById('tier-perk').classList.toggle('hide', !now.hardware);
   document.querySelector('.prestige').classList.toggle('hide', !now.rebirth);
   document.querySelector('[data-tab="keys"]').classList.toggle('hide', !now.keys);
+  runStatEl.classList.toggle('hide', !now.terminal);
+  runvEl.textContent = fmt(state.run);
   if (!now.keys && activeTab === 'keys') showTab('auto');
 }
 
