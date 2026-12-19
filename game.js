@@ -181,6 +181,7 @@ function render() {
   checkAch();
   updatePrestige();
   updateTier();
+  updateGoal();
 }
 
 function floatText(text, x, y, cls) {
@@ -917,6 +918,38 @@ setInterval(() => {
   lastSubmittedTotal = state.total;
   submitScore();
 }, 60000);
+
+// ---- guided next step ----
+const goalEl = document.getElementById('goal');
+const shopBtnEl = document.getElementById('shop-btn');
+let lastGoal = null;
+
+function currentGoal() {
+  const kid = ITEMS[0];
+  const items = ITEMS.reduce((s, i) => s + state.owned[i.id], 0);
+  const ups = UPGRADES.reduce((s, u) => s + upCount(u), 0);
+  if (state.clicks < 5 && items === 0) return { text: 'Click the laptop to earn data', shop: false };
+  if (state.owned[kid.id] === 0) {
+    return state.data >= cost(kid)
+      ? { text: 'Open the SHOP (top right) and buy a Script kiddie. It earns data for you', shop: true }
+      : { text: 'Keep clicking. You need ' + fmt(cost(kid)) + ' data for your first Script kiddie', shop: false };
+  }
+  if (items < 5) return { text: 'Buy more items in the shop. They earn data every second', shop: false };
+  if (ups === 0) return { text: 'Try the Click tab in the shop. Upgrades make every click bigger', shop: false };
+  if (state.run < 1e6) return { text: 'Terminal (left): fill the target bar for a big payout. scan swaps the target', shop: false };
+  if (state.prestiges === 0 && keysGain() >= 1) return { text: 'You can Rebirth now! It restarts your run but gives keys for permanent perks', shop: false };
+  if (state.prestiges === 0 && state.run >= 5e8) return { text: 'Almost there: earn 1B data in one run, then Rebirth for permanent perks', shop: false };
+  if (state.keys > 0 && PERKS.some(p => !perkMaxed(p) && state.keys >= perkCost(p))) {
+    return { text: 'You have keys to spend. Open the shop, Keys tab', shop: false };
+  }
+  return { text: '', shop: false };
+}
+
+function updateGoal() {
+  const g = currentGoal();
+  if (g.text !== lastGoal) { goalEl.textContent = g.text; lastGoal = g.text; }
+  shopBtnEl.classList.toggle('attn', g.shop);
+}
 
 load();
 recalcAll();
