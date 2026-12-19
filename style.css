@@ -471,3 +471,9 @@ body { font-family: var(--ui); }
 .float.crit { color: #ff3df2; font-size: 30px; text-shadow: 0 0 12px #ff3df2; }
 .tabs { flex-wrap: wrap; }
 .modal-head { align-items: flex-start; gap: 8px; }
+/* rebirth progress + tier info */
+.key-bar { height: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.key-fill { width: 100%; height: 100%; background: var(--cyan); transform: scaleX(0); transform-origin: left; }
+#key-next { font-size: 12px; }
+.btn.ready { color: var(--green); border-color: var(--green); box-shadow: 0 0 12px var(--glow); }
+#tier-perk { font-size: 12px; text-align: center; max-width: 90%; }

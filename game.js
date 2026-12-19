@@ -60,7 +60,7 @@ function perk(id) { return Number(state.perks[id]) || 0; }
 function perkCost(p) { return Math.ceil(p.base * Math.pow(p.growth, perk(p.id))); }
 function perkMaxed(p) { return p.max ? perk(p.id) >= p.max : false; }
 
-function critChance() { return CRIT_CHANCE + 0.01 * perk('lucky'); }
+function critChance() { return CRIT_CHANCE + 0.01 * perk('lucky') + tierSum('crit'); }
 function critMult() { return CRIT_MULT + perk('heavy'); }
 function boostLen() { return BOOST_LEN + 2 * perk('overclock'); }
 function boostCooldown() { return Math.max(30, BOOST_CD - 4 * perk('overclock')); }
@@ -132,7 +132,7 @@ const KEY_DIV = 1e9;      // run earnings needed for the first key
 const TROPHY_BONUS = 0.01;   // +1% income per trophy
 
 function trophyCount() { return ACHIEVEMENTS.filter(a => state.ach[a.id]).length; }
-function mult() { return 1 + KEY_BONUS * state.keysEarned + TROPHY_BONUS * trophyCount() + 0.05 * perk('tuning'); }
+function mult() { return 1 + KEY_BONUS * state.keysEarned + TROPHY_BONUS * trophyCount() + 0.05 * perk('tuning') + tierSum('inc'); }
 function keysGain() { return Math.floor(Math.cbrt(state.run / KEY_DIV) * (1 + 0.10 * perk('forge'))); }
 function earn(n) { state.data += n; state.run += n; state.total += n; }
 ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
@@ -676,11 +676,25 @@ const prestigeBtn = document.getElementById('prestige-btn');
 const keysLine = document.getElementById('keys-line');
 let prestigeTimer = null;
 
+const keyFillEl = document.getElementById('key-fill');
+const keyNextEl = document.getElementById('key-next');
+
+function keyProgress() {
+  const f = 1 + 0.10 * perk('forge');
+  const g = keysGain();
+  const lo = g > 0 ? KEY_DIV * Math.pow(g / f, 3) : 0;
+  const hi = KEY_DIV * Math.pow((g + 1) / f, 3);
+  return { hi, p: Math.max(0, Math.min(1, (state.run - lo) / (hi - lo))) };
+}
 function updatePrestige() {
   const gain = keysGain();
+  const kp = keyProgress();
   keysLine.textContent = 'keys ' + fmt(state.keys) + ' · bonus +' + Math.round(state.keysEarned * KEY_BONUS * 100) +
     '% · trophies +' + Math.round(trophyCount() * TROPHY_BONUS * 100) + '%';
+  keyFillEl.style.transform = 'scaleX(' + kp.p + ')';
+  keyNextEl.textContent = 'this run ' + fmt(state.run) + '  /  next key at ' + fmt(kp.hi);
   prestigeBtn.disabled = gain < 1;
+  prestigeBtn.classList.toggle('ready', gain >= 1);
   if (!prestigeBtn.classList.contains('armed')) {
     prestigeBtn.textContent = gain < 1
       ? 'Rebirth (earn 1B first)'
@@ -722,30 +736,43 @@ prestigeBtn.onclick = () => {
 
 // ---- laptop tiers ----
 const TIERS = [
-  { at: 0,    name: 'old laptop' },
-  { at: 1e6,  name: 'gaming rig' },
-  { at: 1e9,  name: 'server rack' },
-  { at: 1e12, name: 'quantum core' },
-  { at: 1e15, name: 'orbital node' },
-  { at: 1e18, name: 'singularity' },
+  { at: 0,    name: 'old laptop',   perk: '' },
+  { at: 1e6,  name: 'gaming rig',   perk: 'crit +3%',                   crit: 0.03 },
+  { at: 1e9,  name: 'server rack',  perk: '+15% income',                inc: 0.15 },
+  { at: 1e12, name: 'quantum core', perk: 'breach rewards +25%',        breach: 0.25 },
+  { at: 1e15, name: 'orbital node', perk: 'anomalies +50%, 20% sooner', anomaly: 0.5, wait: 0.2 },
+  { at: 1e18, name: 'singularity',  perk: '+25% income, crit +5%',      inc: 0.25, crit: 0.05 },
 ];
 const tierEl = document.getElementById('tier-name');
+const tierPerkEl = document.getElementById('tier-perk');
 let curTier = -1;
+
+function tierSum(key) {
+  let s = 0;
+  for (let i = 0; i <= curTier; i++) s += TIERS[i][key] || 0;
+  return s;
+}
 
 function updateTier() {
   let t = 0;
   TIERS.forEach((x, i) => { if (state.run >= x.at) t = i; });
   if (t === curTier) return;
   if (curTier !== -1 && t > curTier) {
-    logLine('[+] hardware upgraded: ' + TIERS[t].name);
+    logLine('[+] hardware upgraded: ' + TIERS[t].name + ' (' + TIERS[t].perk + ')');
     fx.buy();
   }
   curTier = t;
   TIERS.forEach((_, i) => {
     laptopEl.classList.toggle('t' + i, i === t);
-    laptopEl.classList.toggle('u' + i, i <= t);   // u = "this tier or higher"
+    laptopEl.classList.toggle('u' + i, i <= t);
   });
   tierEl.textContent = TIERS[t].name;
+  const nxt = TIERS[t + 1];
+  tierPerkEl.textContent = nxt
+    ? 'next: ' + nxt.name + ' at ' + fmt(nxt.at) + ' this run (' + nxt.perk + ')'
+    : 'max tier reached';
+  recalcAll();
+  updateSetup();
 }
 // ---- leaderboard ----
 const SB_URL = 'https://twzdbevqmxfbzrwqubgu.supabase.co';
@@ -891,11 +918,11 @@ let bonusTimer = rand(30, 60);    // seconds until the first one
 let bonusEl = null;
 
 function rand(a, b) { return a + Math.random() * (b - a); }
-function bonusWait() { return rand(60, 120) * (1 - 0.06 * perk('magnet')); }
+function bonusWait() { return rand(60, 120) * Math.max(0.3, 1 - 0.06 * perk('magnet') - tierSum('wait')); }
 function bonusLife() { return BONUS_LIFE + 1500 * perk('magnet'); }
 
 function bonusReward() {
-  return Math.max(clickGain() * 30, state.dps * 45, 25);
+  return Math.max(clickGain() * 30, state.dps * 45, 25) * (1 + tierSum('anomaly'));
 }
 
 function spawnBonus() {
@@ -970,7 +997,7 @@ function pickTarget(exclude) {
 }
 
 function targetReward() {
-  return Math.max(state.dps * 90, clickGain() * 60) * target.pay;
+  return Math.max(state.dps * 90, clickGain() * 60) * target.pay * (1 + tierSum('breach'));
 }
 
 function addProgress(pts) {

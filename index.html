@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
   <script>
-    const BUILD = 16;   // bump this one number on every push
+    const BUILD = 17;   // bump this one number on every push
     document.write('<link rel="stylesheet" href="style.css?v=' + BUILD + '">');
   </script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "844985814bf64507a8af7a4378b0ab46"}'></script><!-- End Cloudflare Web Analytics -->
@@ -145,6 +145,7 @@
       </svg>
       <div class="hint">click to hack</div>
       <div class="tier-name" id="tier-name">old laptop</div>
+      <div class="muted" id="tier-perk"></div>
       <button class="linkbtn" id="help-btn">how to play</button>
     </section>
 
@@ -153,6 +154,8 @@
       <div id="setup-list"><p class="muted">nothing yet. open the shop.</p></div>
       <div class="prestige">
         <div id="keys-line" class="keys-line"></div>
+        <div class="key-bar"><div class="key-fill" id="key-fill"></div></div>
+        <div class="muted" id="key-next"></div>
         <button class="btn" id="prestige-btn">Rebirth</button>
         <p class="muted">Rebirth resets items and click upgrades. You keep keys, perks and trophies.</p>
       </div>
