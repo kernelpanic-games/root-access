@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
   <script>
-    const BUILD = 15;   // bump this one number on every push
+    const BUILD = 16;   // bump this one number on every push
     document.write('<link rel="stylesheet" href="style.css?v=' + BUILD + '">');
   </script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "844985814bf64507a8af7a4378b0ab46"}'></script><!-- End Cloudflare Web Analytics -->
@@ -153,8 +153,8 @@
       <div id="setup-list"><p class="muted">nothing yet. open the shop.</p></div>
       <div class="prestige">
         <div id="keys-line" class="keys-line"></div>
-        <button class="btn" id="prestige-btn">Wipe &amp; rebuild</button>
-        <p class="muted">Wipes items and click upgrades. You keep root keys and trophies.</p>
+        <button class="btn" id="prestige-btn">Rebirth</button>
+        <p class="muted">Rebirth resets items and click upgrades. You keep keys, perks and trophies.</p>
       </div>
     </section>
   </main>
@@ -165,6 +165,7 @@
         <div class="tabs">
           <button class="tab active" data-tab="auto">Auto</button>
           <button class="tab" data-tab="click">Click</button>
+          <button class="tab" data-tab="keys">Keys</button>
           <button class="tab" data-tab="ach">Trophies</button>
         </div>
         <button class="close" id="shop-close" aria-label="Close shop">x</button>
@@ -216,7 +217,7 @@
         <li><b>Open the shop</b> (bag icon). Auto items earn data every second, click upgrades make each click bigger.</li>
         <li><b>Breach targets</b> in the terminal: the bar fills from your clicks and passive income, and a full bar pays out big. <b>scan</b> swaps the target, <b>boost</b> (unlocks at 150 clicks) speeds it up.</li>
         <li><b>Grab the pink [ ANOMALY ]</b> when it pops up for a bonus.</li>
-        <li><b>Wipe &amp; rebuild</b> once you've earned 1B in a run. You restart but keep root keys (+2% income each).</li>
+        <li><b>Rebirth</b> once you've earned 1B in a run. You restart but keep your <b>root keys</b>: spend them on permanent perks in the shop's Keys tab, and your lifetime keys also boost income (+1% each).</li>
         <li><b>Compete:</b> pick a name in the trophy menu to join the leaderboard. Use the save icon to back up your progress.</li>
       </ol>
       <button class="btn" id="help-ok">Got it</button>

@@ -43,6 +43,42 @@ const UPGRADES = [
   { id: 'realhook', name: 'Reality hook',        cost: 1000000000000, desc: 'Click +200M each',     add: 200000000, rep: true },
 ];
 const UP_GROWTH = 1.25;   // price growth per repeat buy
+// ---- key shop perks ----
+const PERKS = [
+  { id: 'lucky',     name: 'Lucky fingers',  desc: 'Crit chance +1%',            base: 1, growth: 1.5, max: 10, now: () => 'crit ' + Math.round(critChance() * 100) + '%' },
+  { id: 'heavy',     name: 'Heavy hitter',   desc: 'Crit multiplier +1x',        base: 2, growth: 1.6,          now: () => 'crit x' + critMult() },
+  { id: 'discount',  name: 'Bulk discount',  desc: 'Auto items cost 2% less',    base: 1, growth: 1.5, max: 10, now: () => '-' + 2 * perk('discount') + '%' },
+  { id: 'overclock', name: 'Overclock',      desc: 'Boost +2s longer, 4s less cooldown', base: 2, growth: 1.6, max: 5, now: () => boostLen() + 's / ' + boostCooldown() + 's cd' },
+  { id: 'magnet',    name: 'Anomaly magnet', desc: 'Anomalies come sooner, last longer', base: 2, growth: 1.5, max: 5, now: () => '-' + 8 * perk('magnet') + '% wait' },
+  { id: 'head',      name: 'Head start',     desc: 'Start rebirths with data (x4 per level)', base: 2, growth: 1.7, now: () => fmt(headStart()) + ' data' },
+  { id: 'night',     name: 'Night shift',    desc: 'Offline earnings cap +2h',   base: 3, growth: 1.8, max: 4,  now: () => (offlineCap() / 3600) + 'h cap' },
+  { id: 'forge',     name: 'Key forge',      desc: '+10% keys per rebirth',      base: 3, growth: 1.7,          now: () => '+' + 10 * perk('forge') + '% keys' },
+  { id: 'tuning',    name: 'Kernel tuning',  desc: '+5% all income',             base: 5, growth: 2,            now: () => '+' + 5 * perk('tuning') + '% income' },
+];
+
+function perk(id) { return Number(state.perks[id]) || 0; }
+function perkCost(p) { return Math.ceil(p.base * Math.pow(p.growth, perk(p.id))); }
+function perkMaxed(p) { return p.max ? perk(p.id) >= p.max : false; }
+
+function critChance() { return CRIT_CHANCE + 0.01 * perk('lucky'); }
+function critMult() { return CRIT_MULT + perk('heavy'); }
+function boostLen() { return BOOST_LEN + 2 * perk('overclock'); }
+function boostCooldown() { return Math.max(30, BOOST_CD - 4 * perk('overclock')); }
+function headStart() { const n = perk('head'); return n ? 1000 * Math.pow(4, n - 1) : 0; }
+function offlineCap() { return OFFLINE_CAP + 7200 * perk('night'); }
+
+function buyPerk(p) {
+  if (perkMaxed(p)) return;
+  const c = perkCost(p);
+  if (state.keys < c) { fx.error(); return; }
+  state.keys -= c;
+  state.perks[p.id] = perk(p.id) + 1;
+  recalcAll();
+  updateSetup();
+  save();
+  fx.buy();
+  render();
+}
 
 const ACHIEVEMENTS = [
   { id: 'first',     name: 'First blood',       desc: 'Click the laptop once',            test: () => state.clicks >= 1 },
@@ -71,18 +107,18 @@ const ACHIEVEMENTS = [
   { id: 'skids100',  name: 'Skid apocalypse',     desc: 'Own 100 Script kiddies',            test: () => state.owned.kiddie >= 100 },
   { id: 'sat1',      name: 'Eyes in the sky',     desc: 'Buy a Satellite uplink',            test: () => state.owned.sat >= 1 },
   { id: 'reality1',  name: 'Glitch in the matrix',desc: 'Buy a Reality exploit',             test: () => state.owned.reality >= 1 },
-  { id: 'wipe5',     name: 'Serial reformatter',  desc: 'Wipe & rebuild 5 times',            test: () => state.prestiges >= 5 },
-  { id: 'wipe25',    name: 'Phoenix',             desc: 'Wipe & rebuild 25 times',           test: () => state.prestiges >= 25 },
-  { id: 'keys100',   name: 'Keymaster',           desc: 'Hold 100 root keys',                test: () => state.keys >= 100 },
+  { id: 'wipe5',     name: 'Serial reformatter',  desc: 'Rebirth 5 times',            test: () => state.prestiges >= 5 },
+  { id: 'wipe25',    name: 'Phoenix',             desc: 'Rebirth 25 times',           test: () => state.prestiges >= 25 },
+  { id: 'keys100',   name: 'Keymaster',           desc: 'Earn 100 root keys in total',       test: () => state.keysEarned >= 100 },
   { id: 'bonus10',   name: 'Anomaly hunter',      desc: 'Catch 10 bonus anomalies',          test: () => state.bonuses >= 10 },
   { id: 'spree',     name: 'Click spree',         desc: 'Own 25 flat click upgrades total',  test: () => UPGRADES.reduce((s, u) => s + (u.rep ? upCount(u) : 0), 0) >= 25 },
   { id: 'totalacc',  name: 'Total access',        desc: 'Own both % click upgrades',         test: () => upCount(UPGRADES.find(u => u.id === 'zeroday')) > 0 && upCount(UPGRADES.find(u => u.id === 'rootkit')) > 0 },
-  { id: 'wipe', name: 'Fresh install', desc: 'Wipe & rebuild for the first time', test: () => state.prestiges >= 1 },
+  { id: 'wipe', name: 'Fresh install', desc: 'Rebirth for the first time', test: () => state.prestiges >= 1 },
 ];
 
 const state = {
   data: 0, clickValue: 1, clickAdd: 0, clickPct: 0, dps: 0, clicks: 0,
-  run: 0, total: 0, keys: 0, prestiges: 0, bonuses: 0,
+  run: 0, total: 0, keys: 0, keysEarned: 0, perks: {}, prestiges: 0, bonuses: 0,
   owned: {}, seen: {}, bought: {}, ach: {},
 };
 ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
@@ -90,14 +126,14 @@ UPGRADES.forEach(u => { state.bought[u.id] = false; });
 ACHIEVEMENTS.forEach(a => { state.ach[a.id] = false; });
 
 // ---- prestige math ----
-const KEY_BONUS = 0.02;   // +2% income per root key
+const KEY_BONUS = 0.01;   // +1% income per lifetime root key
 const KEY_DIV = 1e9;      // run earnings needed for the first key
 
 const TROPHY_BONUS = 0.01;   // +1% income per trophy
 
 function trophyCount() { return ACHIEVEMENTS.filter(a => state.ach[a.id]).length; }
-function mult() { return 1 + KEY_BONUS * state.keys + TROPHY_BONUS * trophyCount(); }
-function keysGain() { return Math.floor(Math.cbrt(state.run / KEY_DIV)); }
+function mult() { return 1 + KEY_BONUS * state.keysEarned + TROPHY_BONUS * trophyCount() + 0.05 * perk('tuning'); }
+function keysGain() { return Math.floor(Math.cbrt(state.run / KEY_DIV) * (1 + 0.10 * perk('forge'))); }
 function earn(n) { state.data += n; state.run += n; state.total += n; }
 ITEMS.forEach(i => { state.owned[i.id] = 0; state.seen[i.id] = false; });
 UPGRADES.forEach(u => { state.bought[u.id] = false; });
@@ -162,8 +198,8 @@ const CRIT_CHANCE = 0.05, CRIT_MULT = 5;
 
 laptopEl.addEventListener('click', e => {
   state.clicks++;
-  const crit = Math.random() < CRIT_CHANCE;
-  const gain = clickGain() * (crit ? CRIT_MULT : 1);
+  const crit = Math.random() < critChance();
+  const gain = clickGain() * (crit ? critMult() : 1);
   earn(gain);
   addProgress(CLICK_PTS);
   render();
@@ -183,7 +219,8 @@ const upgradeEls = {};
 let activeTab = 'auto';
 
 function cost(item) {
-  return Math.ceil(item.baseCost * Math.pow(1.15, state.owned[item.id]));
+  const disc = 1 - 0.02 * perk('discount');
+  return Math.ceil(item.baseCost * Math.pow(1.15, state.owned[item.id]) * disc);
 }
 
 function recalcDps() {
@@ -275,10 +312,12 @@ function updateUpgrades() {
 function updateShop() {
   const canBuyItem = ITEMS.some(i => state.data >= cost(i));
   const canBuyUpgrade = UPGRADES.some(u => !upMaxed(u) && state.data >= upCost(u));
+  const canBuyPerk = PERKS.some(p => !perkMaxed(p) && state.keys >= perkCost(p));
   document.getElementById('shop-badge').style.display =
-    (canBuyItem || canBuyUpgrade) ? 'block' : 'none';
+    (canBuyItem || canBuyUpgrade || canBuyPerk) ? 'block' : 'none';
   if (activeTab === 'auto') updateItems();
   else if (activeTab === 'click') updateUpgrades();
+  else if (activeTab === 'keys') updatePerks();
   else updateAch();
 }
 
@@ -290,11 +329,50 @@ function showTab(name) {
   list.innerHTML = '';
   if (name === 'auto') buildItems();
   else if (name === 'click') buildUpgrades();
+  else if (name === 'keys') buildPerks();
   else buildAch();
   updateShop();
   updateTrophyTab();
 }
 
+const perkEls = {};
+
+function buildPerks() {
+  const info = document.createElement('p');
+  info.className = 'muted';
+  info.id = 'perk-info';
+  list.appendChild(info);
+  PERKS.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'item';
+    btn.innerHTML = `
+      <span class="item-top"><span>${p.name}</span><span class="owned"></span></span>
+      <span class="item-bottom"><span class="price"></span><span class="rate"></span></span>`;
+    btn.onclick = () => buyPerk(p);
+    list.appendChild(btn);
+    perkEls[p.id] = btn;
+  });
+}
+
+function updatePerks() {
+  const info = document.getElementById('perk-info');
+  if (info) {
+    info.textContent = state.keysEarned > 0
+      ? 'keys to spend: ' + fmt(state.keys) + '   (lifetime ' + fmt(state.keysEarned) + ')'
+      : 'rebirth to earn keys (needs 1B data in one run)';
+  }
+  PERKS.forEach(p => {
+    const btn = perkEls[p.id];
+    if (!btn) return;
+    const maxed = perkMaxed(p);
+    const n = perk(p.id);
+    btn.classList.toggle('done', maxed);
+    btn.classList.toggle('can-buy', !maxed && state.keys >= perkCost(p));
+    btn.querySelector('.owned').textContent = maxed ? 'MAX' : (n ? 'Lv ' + n : '');
+    btn.querySelector('.price').textContent = maxed ? '' : perkCost(p) + ' keys';
+    btn.querySelector('.rate').textContent = p.desc + (n ? '  ·  now: ' + p.now() : '');
+  });
+}
 // ---- trophies ----
 const achEls = {};
 
@@ -406,6 +484,8 @@ function makeSnapshot() {
     run: state.run,
     total: state.total,
     keys: state.keys,
+    keysEarned: state.keysEarned,
+    perks: state.perks,
     prestiges: state.prestiges,
     bonuses: state.bonuses,
   };
@@ -426,6 +506,8 @@ function applySnapshot(s) {
   state.run = Number(s.run) || 0;
   state.total = Number(s.total) || 0;
   state.keys = Number(s.keys) || 0;
+  state.keysEarned = Math.max(Number(s.keysEarned) || 0, state.keys);   // old saves: current keys count as lifetime
+  PERKS.forEach(p => { state.perks[p.id] = Number(s.perks && s.perks[p.id]) || 0; });
   state.prestiges = Number(s.prestiges) || 0;
   state.bonuses = Number(s.bonuses) || 0;
 }
@@ -477,6 +559,8 @@ function resetGame() {
   state.run = 0;
   state.total = 0;
   state.keys = 0;
+  state.keysEarned = 0;
+  PERKS.forEach(p => { state.perks[p.id] = 0; });
   state.prestiges = 0;
   state.bonuses = 0;
   state.data = 0;
@@ -559,7 +643,7 @@ function fmtTime(sec) {
 }
 
 function applyOffline(seconds) {
-  seconds = Math.min(Math.max(seconds, 0), OFFLINE_CAP);
+  seconds = Math.min(Math.max(seconds, 0), offlineCap());
   if (seconds < 10 || state.dps <= 0) return;
   const earned = state.dps * seconds;
   earn(earned);
@@ -594,13 +678,13 @@ let prestigeTimer = null;
 
 function updatePrestige() {
   const gain = keysGain();
-  keysLine.textContent = 'keys ' + fmt(state.keys) + ' (+' + Math.round(state.keys * KEY_BONUS * 100) +
-    '%)  ·  trophies ' + trophyCount() + ' (+' + Math.round(trophyCount() * TROPHY_BONUS * 100) + '%)';
+  keysLine.textContent = 'keys ' + fmt(state.keys) + ' · bonus +' + Math.round(state.keysEarned * KEY_BONUS * 100) +
+    '% · trophies +' + Math.round(trophyCount() * TROPHY_BONUS * 100) + '%';
   prestigeBtn.disabled = gain < 1;
   if (!prestigeBtn.classList.contains('armed')) {
     prestigeBtn.textContent = gain < 1
-      ? 'Wipe & rebuild (earn 1B first)'
-      : 'Wipe & rebuild (+' + fmt(gain) + ' keys)';
+      ? 'Rebirth (earn 1B first)'
+      : 'Rebirth (+' + fmt(gain) + ' keys)';
   }
 }
 
@@ -613,13 +697,14 @@ function prestige() {
   const gain = keysGain();
   if (gain < 1) return;
   state.keys += gain;
+  state.keysEarned += gain;
   state.prestiges++;
-  state.data = 0;
+  state.data = headStart();
   state.run = 0;
   ITEMS.forEach(i => { state.owned[i.id] = 0; });
   UPGRADES.forEach(u => { state.bought[u.id] = false; });
   refreshAll();
-  logLine('[*] system wiped. +' + fmt(gain) + ' root keys');
+  logLine('[*] rebirth complete. +' + fmt(gain) + ' root keys');
   fx.buy();
 }
 
@@ -806,6 +891,8 @@ let bonusTimer = rand(30, 60);    // seconds until the first one
 let bonusEl = null;
 
 function rand(a, b) { return a + Math.random() * (b - a); }
+function bonusWait() { return rand(60, 120) * (1 - 0.08 * perk('magnet')); }
+function bonusLife() { return BONUS_LIFE + 1500 * perk('magnet'); }
 
 function bonusReward() {
   return Math.max(clickGain() * 30, state.dps * 45, 25);
@@ -827,8 +914,8 @@ function spawnBonus() {
     btn.remove();
     bonusEl = null;
     logLine('[-] anomaly lost');
-    bonusTimer = rand(60, 120);
-  }, BONUS_LIFE);
+    bonusTimer = bonusWait();
+  }, bonusLife());
 
   btn.onclick = () => {
     clearTimeout(gone);
@@ -837,7 +924,7 @@ function spawnBonus() {
     state.bonuses++;
     btn.remove();
     bonusEl = null;
-    bonusTimer = rand(60, 120);
+    bonusTimer = bonusWait();
     fx.buy();
     logLine('[+] anomaly cracked: +' + fmt(gain) + ' data');
     const t = document.createElement('div');
@@ -940,10 +1027,10 @@ const COMMANDS = {
     }
     if (boostLeft > 0) { logLine('[-] boost already running'); return; }
     if (boostCd > 0) { logLine('[-] boost cooling down: ' + Math.ceil(boostCd) + 's'); return; }
-    boostLeft = BOOST_LEN;
-    boostCd = BOOST_LEN + BOOST_CD;   // cooldown counts down while it runs
+    boostLeft = boostLen();
+    boostCd = boostLeft + boostCooldown();   // cooldown counts down while it runs
     fx.buy();
-    logLine('[+] boost on: ' + BOOST_MULT + 'x for ' + BOOST_LEN + 's');
+    logLine('[+] boost on: ' + BOOST_MULT + 'x for ' + boostLen() + 's');
   },
 };
 

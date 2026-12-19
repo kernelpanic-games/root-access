@@ -469,3 +469,5 @@ body { font-family: var(--ui); }
 }
 @keyframes dashSpin { to { stroke-dashoffset: -240; } }
 .float.crit { color: #ff3df2; font-size: 30px; text-shadow: 0 0 12px #ff3df2; }
+.tabs { flex-wrap: wrap; }
+.modal-head { align-items: flex-start; gap: 8px; }
