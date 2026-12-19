@@ -46,11 +46,11 @@ const UP_GROWTH = 1.25;   // price growth per repeat buy
 // ---- key shop perks ----
 const PERKS = [
   { id: 'lucky',     name: 'Lucky fingers',  desc: 'Crit chance +1%',            base: 3,  growth: 1.5, max: 10, now: () => 'crit ' + Math.round(critChance() * 100) + '%' },
-  { id: 'heavy',     name: 'Heavy hitter',   desc: 'Crit multiplier +1x',        base: 2,  growth: 1.6,          now: () => 'crit x' + critMult() },
+  { id: 'heavy',     name: 'Heavy hitter',   desc: 'Crit multiplier +1x',        base: 2,  growth: 1.6, max: 15, now: () => 'crit x' + critMult() },
   { id: 'discount',  name: 'Bulk discount',  desc: 'Auto items cost 2% less',    base: 4,  growth: 1.5, max: 10, now: () => '-' + 2 * perk('discount') + '%' },
   { id: 'overclock', name: 'Overclock',      desc: 'Boost +2s longer, 4s less cooldown', base: 5, growth: 2, max: 5, now: () => boostLen() + 's / ' + boostCooldown() + 's cd' },
-  { id: 'magnet',    name: 'Anomaly magnet', desc: 'Anomalies come sooner, last longer', base: 4, growth: 2, max: 5, now: () => '-' + 8 * perk('magnet') + '% wait' },
-  { id: 'head',      name: 'Head start',     desc: 'Start rebirths with data (x4 per level)', base: 2, growth: 1.7, now: () => fmt(headStart()) + ' data' },
+  { id: 'magnet',    name: 'Anomaly magnet', desc: 'Anomalies come sooner, last longer', base: 4, growth: 2, max: 5, now: () => '-' + 6 * perk('magnet') + '% wait' },
+  { id: 'head',      name: 'Head start',     desc: 'Start rebirths with free data (x2.5 per level)', base: 3, growth: 1.6, max: 10, now: () => fmt(headStart()) + ' data' },
   { id: 'night',     name: 'Night shift',    desc: 'Offline earnings cap +2h',   base: 12, growth: 2.5, max: 4,  now: () => (offlineCap() / 3600) + 'h cap' },
   { id: 'forge',     name: 'Key forge',      desc: '+10% keys per rebirth',      base: 3,  growth: 1.7,          now: () => '+' + 10 * perk('forge') + '% keys' },
   { id: 'tuning',    name: 'Kernel tuning',  desc: '+5% all income',             base: 5,  growth: 2,            now: () => '+' + 5 * perk('tuning') + '% income' },
@@ -64,7 +64,7 @@ function critChance() { return CRIT_CHANCE + 0.01 * perk('lucky'); }
 function critMult() { return CRIT_MULT + perk('heavy'); }
 function boostLen() { return BOOST_LEN + 2 * perk('overclock'); }
 function boostCooldown() { return Math.max(30, BOOST_CD - 4 * perk('overclock')); }
-function headStart() { const n = perk('head'); return n ? 1000 * Math.pow(4, n - 1) : 0; }
+function headStart() { const n = perk('head'); return n ? Math.round(1000 * Math.pow(2.5, n - 1)) : 0; }
 function offlineCap() { return OFFLINE_CAP + 7200 * perk('night'); }
 
 function buyPerk(p) {
@@ -891,7 +891,7 @@ let bonusTimer = rand(30, 60);    // seconds until the first one
 let bonusEl = null;
 
 function rand(a, b) { return a + Math.random() * (b - a); }
-function bonusWait() { return rand(60, 120) * (1 - 0.08 * perk('magnet')); }
+function bonusWait() { return rand(60, 120) * (1 - 0.06 * perk('magnet')); }
 function bonusLife() { return BONUS_LIFE + 1500 * perk('magnet'); }
 
 function bonusReward() {
