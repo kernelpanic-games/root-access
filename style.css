@@ -462,3 +462,9 @@ body { font-family: var(--ui); }
 
 @keyframes auraPulse { 0%, 100% { stroke-opacity: .55; } 50% { stroke-opacity: 1; } }
 @keyframes glowBeat  { 0%, 100% { opacity: .35; } 50% { opacity: .7; } }
+/* dashed, slowly rotating quantum ring */
+.aura { stroke-width: 2; stroke-dasharray: 14 10; stroke-linecap: round; }
+.laptop.u3 .aura {
+  animation: auraPulse 3s ease-in-out infinite, dashSpin 14s linear infinite;
+}
+@keyframes dashSpin { to { stroke-dashoffset: -240; } }
