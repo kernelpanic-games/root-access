@@ -490,7 +490,8 @@ body.lowfx::after { display: none; }
 body.lowfx * { text-shadow: none !important; box-shadow: none !important; }
 body.lowfx .laptop { filter: none !important; animation: none !important; }
 body.lowfx .logo { animation: none; }
-body.lowfx .orbA, body.lowfx .orbB, body.lowfx .fx-glow { display: none; }
+body.lowfx .fx-glow { display: none; }
+body.lowfx .orbit { opacity: 1; stroke-width: 1.8; }
 /* bigger, friendlier text */
 body { font-size: 17px; }
 .stats { font-size: 20px; gap: 24px; align-items: baseline; }
