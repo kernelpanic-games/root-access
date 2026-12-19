@@ -478,3 +478,16 @@ body { font-family: var(--ui); }
 .btn.ready { color: var(--green); border-color: var(--green); box-shadow: 0 0 12px var(--glow); }
 #tier-perk { font-size: 12px; text-align: center; max-width: 90%; }
 #tier-active { font-size: 12px; text-align: center; max-width: 90%; color: var(--cyan); }
+/* options + links */
+.opt { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 8px 0; cursor: pointer; }
+.opt input { width: 18px; height: 18px; accent-color: var(--green); }
+.links { display: flex; gap: 16px; }
+a.linkbtn { text-decoration: underline; }
+
+/* low effects mode */
+body.lowfx #rain { display: none; }
+body.lowfx::after { display: none; }
+body.lowfx * { text-shadow: none !important; box-shadow: none !important; }
+body.lowfx .laptop { filter: none !important; animation: none !important; }
+body.lowfx .logo { animation: none; }
+body.lowfx .orbA, body.lowfx .orbB, body.lowfx .fx-glow { display: none; }

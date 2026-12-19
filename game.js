@@ -1125,3 +1125,18 @@ document.addEventListener('keydown', e => {
 });
 
 try { if (!localStorage.getItem(HELP_KEY)) openHelp(); } catch (e) { openHelp(); }
+
+// ---- low effects ----
+const LOWFX_KEY = 'rootaccess_lowfx';
+const lowfxBox = document.getElementById('lowfx');
+
+function setLowFx(on, store) {
+  document.body.classList.toggle('lowfx', on);
+  lowfxBox.checked = on;
+  if (store) { try { localStorage.setItem(LOWFX_KEY, on ? '1' : '0'); } catch (e) {} }
+}
+
+let savedFx = null;
+try { savedFx = localStorage.getItem(LOWFX_KEY); } catch (e) {}
+setLowFx(savedFx === null ? matchMedia('(prefers-reduced-motion: reduce)').matches : savedFx === '1', false);
+lowfxBox.onchange = () => setLowFx(lowfxBox.checked, true);

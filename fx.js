@@ -179,6 +179,7 @@ sndBtn.addEventListener('click', () => {
   let last = 0;
   function draw(t) {
     requestAnimationFrame(draw);
+    if (document.body.classList.contains('lowfx')) return;
     if (t - last < 50) return;          // ~20 fps is plenty
     last = t;
     g.fillStyle = 'rgba(0, 0, 0, 0.12)';
