@@ -753,6 +753,18 @@ function tierSum(key) {
   return s;
 }
 
+const tierActiveEl = document.getElementById('tier-active');
+
+function tierSummary() {
+  const pct = k => Math.round(tierSum(k) * 100);
+  const parts = [];
+  if (tierSum('inc'))     parts.push('+' + pct('inc') + '% income');
+  if (tierSum('crit'))    parts.push('crit +' + pct('crit') + '%');
+  if (tierSum('breach'))  parts.push('breach rewards +' + pct('breach') + '%');
+  if (tierSum('anomaly')) parts.push('anomalies +' + pct('anomaly') + '%');
+  if (tierSum('wait'))    parts.push('anomalies ' + pct('wait') + '% sooner');
+  return parts.length ? parts.join(', ') : 'none yet';
+}
 function updateTier() {
   let t = 0;
   TIERS.forEach((x, i) => { if (state.run >= x.at) t = i; });
@@ -767,9 +779,10 @@ function updateTier() {
     laptopEl.classList.toggle('u' + i, i <= t);
   });
   tierEl.textContent = TIERS[t].name;
+  tierActiveEl.textContent = 'hardware bonuses: ' + tierSummary();
   const nxt = TIERS[t + 1];
   tierPerkEl.textContent = nxt
-    ? 'next: ' + nxt.name + ' at ' + fmt(nxt.at) + ' this run (' + nxt.perk + ')'
+    ? 'next: ' + nxt.name + ' at ' + fmt(nxt.at) + ' (' + nxt.perk + ')'
     : 'max tier reached';
   recalcAll();
   updateSetup();
