@@ -294,7 +294,9 @@ function updateItems() {
     btn.querySelector('.name').textContent = seen ? item.name : '???';
     btn.querySelector('.owned').textContent = 'x' + state.owned[item.id];
     btn.querySelector('.price').textContent = fmt(c) + ' data';
-    btn.querySelector('.rate').textContent = seen ? '+' + fmtRate(item.dps) + '/s each' : 'locked';
+    const pb = c / (item.dps * mult());
+    btn.classList.toggle('slow', pb > 3600);
+    btn.querySelector('.rate').textContent = seen ? '+' + fmtRate(item.dps) + '/s each · back in ' + fmtTime(pb) : 'locked';
   });
 }
 
@@ -936,6 +938,15 @@ const goalEl = document.getElementById('goal');
 const shopBtnEl = document.getElementById('shop-btn');
 let lastGoal = null;
 
+function bestPayback() {
+  let best = Infinity;
+  ITEMS.forEach(i => {
+    if (!state.seen[i.id]) return;
+    best = Math.min(best, cost(i) / (i.dps * mult()));
+  });
+  return best;
+}
+
 function currentGoal() {
   const kid = ITEMS[0];
   const items = ITEMS.reduce((s, i) => s + state.owned[i.id], 0);
@@ -951,6 +962,9 @@ function currentGoal() {
     if (UNLOCKS.terminal() && state.run < 1e6) return { text: 'Terminal (left): fill the target bar for a big payout. scan swaps the target', shop: false };
   if (state.prestiges === 0 && keysGain() >= 1) return { text: 'You can Rebirth now! It restarts your run but gives keys for permanent perks', shop: false };
   if (state.prestiges === 0 && state.run >= 5e8) return { text: 'Almost there: earn 1B data in one run, then Rebirth for permanent perks', shop: false };
+  if (UNLOCKS.rebirth() && keysGain() >= 1 && bestPayback() > 3600) {
+    return { text: 'Buying has slowed down. Rebirth now for +' + fmt(keysGain()) + ' keys (+' + Math.round(keysGain() * KEY_BONUS * 100) + '% income)', shop: false };
+  }
   if (state.keys > 0 && PERKS.some(p => !perkMaxed(p) && state.keys >= perkCost(p))) {
     return { text: 'You have keys to spend. Open the shop, Keys tab', shop: false };
   }

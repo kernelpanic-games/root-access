@@ -558,3 +558,4 @@ body { font-size: 17px; }
 body.lowfx .log::after, body.lowfx .scan { animation: none; }
 body.lowfx .scan { display: none; }
 body.lowfx .center::before { display: none; }
+.item.slow .rate { color: #ffd84a; }
