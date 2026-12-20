@@ -183,6 +183,7 @@ function render() {
   updateTier();
   updateUnlocks();
   updateGoal();
+  updatePctRates();
 }
 
 function floatText(text, x, y, cls) {
@@ -306,10 +307,16 @@ function updateUpgrades() {
     if (!btn) return;
     const maxed = upMaxed(u);
     const n = upCount(u);
+    const c = upCost(u);
+    const clicks = u.add ? c / (u.add * mult()) : Infinity;
+    const showPb = !maxed && u.add && isFinite(clicks);
     btn.classList.toggle('done', maxed);
-    btn.classList.toggle('can-buy', !maxed && state.data >= upCost(u));
+    btn.classList.toggle('can-buy', !maxed && state.data >= c);
+    btn.classList.toggle('slow', !!showPb && clicks > 5000);
     btn.querySelector('.owned').textContent = maxed ? 'OWNED' : (u.rep && n ? 'x' + n : '');
-    btn.querySelector('.price').textContent = maxed ? '' : fmt(upCost(u)) + ' data';
+    btn.querySelector('.price').textContent = maxed ? '' : fmt(c) + ' data';
+    btn.querySelector('.rate').textContent = u.desc +
+      (showPb ? ' · back in ' + fmt(Math.ceil(clicks)) + ' clicks' : '');
   });
 }
 
@@ -451,7 +458,7 @@ function updateSetup() {
     html += '<div class="setup-head">click</div>' + ups.map(u => {
       const n = upCount(u);
       const eff = u.pct
-        ? '+' + Math.round(u.pct * 100) + '% dps'
+        ? '<span class="pct-rate" data-pct="' + u.pct + '"></span>'
         : '+' + fmtRate(u.add * n * mult()) + '/click';
       return `
       <div class="setup-row">
@@ -462,6 +469,13 @@ function updateSetup() {
     }).join('');
   }
   box.innerHTML = html;
+  updatePctRates();
+}
+
+function updatePctRates() {
+  document.querySelectorAll('.pct-rate').forEach(el => {
+    el.textContent = '+' + fmtRate(Number(el.dataset.pct) * state.dps) + '/click';
+  });
 }
 
 // ---- saving ----
