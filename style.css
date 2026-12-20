@@ -530,3 +530,31 @@ body { font-size: 17px; }
 .terminal.locked > :not(h2):not(.lock-msg) { display: none; }
 .runstat { font-size: 15px; color: var(--dim); }
 #runv { font-size: 19px; color: var(--green); }
+/* terminal colors + cursor */
+.log > div { margin-bottom: 4px; }
+.l-info { color: var(--cyan); }
+.l-warn { color: #ffd84a; }
+.l-ach  { color: #ff3df2; }
+.l-cmd  { color: #bfe9cf; opacity: .8; }
+.log::after { content: '> _'; color: var(--green); animation: caret 1s steps(2) infinite; }
+@keyframes caret { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* laptop screen scan line */
+.scan { opacity: .3; animation: scan 3.5s linear infinite; }
+@keyframes scan { from { transform: translateY(0); } to { transform: translateY(100px); } }
+
+/* laptop is the focal point */
+.center::before {
+  content: ''; position: absolute; inset: 8% 4%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(57, 255, 122, .10), transparent 65%);
+}
+.panel { border-color: #0f4d25; box-shadow: 0 0 6px rgba(57, 255, 122, .06); }
+@media (min-width: 801px) {
+  .layout { grid-template-columns: 1fr 1.5fr 1fr; }
+  .laptop { max-width: 460px; }
+}
+
+/* low effects */
+body.lowfx .log::after, body.lowfx .scan { animation: none; }
+body.lowfx .scan { display: none; }
+body.lowfx .center::before { display: none; }

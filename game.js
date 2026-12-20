@@ -627,10 +627,21 @@ resetBtn.onclick = () => {
 };
 
 // ---- terminal log + welcome back ----
+function logClass(text) {
+  if (/trophy unlocked|unlocked:|hardware upgraded/.test(text)) return 'l-ach';
+  if (text.startsWith('[!]')) return 'l-ach';
+  if (text.startsWith('[-]')) return 'l-warn';
+  if (text.startsWith('[*]')) return 'l-info';
+  if (text.startsWith('>')) return 'l-cmd';
+  return '';
+}
+
 function logLine(text) {
   const log = document.getElementById('log');
   const row = document.createElement('div');
   row.textContent = text;
+  const cls = logClass(text);
+  if (cls) row.className = cls;
   log.appendChild(row);
   while (log.children.length > 8) log.removeChild(log.firstChild);
 }
