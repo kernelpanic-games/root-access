@@ -516,7 +516,7 @@ function makeSnapshot() {
     owned: state.owned,
     seen: state.seen,
     bought: state.bought,
-    time: Date.now(),
+    time: hiddenAt || Date.now(),
     clicks: state.clicks,
     ach: state.ach,
     run: state.run,
@@ -706,7 +706,7 @@ function applyOffline(seconds) {
 }
 
 // save often, and handle the tab being hidden then shown again
-let hiddenAt = 0;
+let hiddenAt = document.hidden ? Date.now() : 0;
 setInterval(save, 5000);
 window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => {
@@ -1057,6 +1057,7 @@ function updateUnlocks() {
 }
 
 load();
+updateTier();   // set tier first so offline earnings get its bonus
 recalcAll();
 if (savedTime) applyOffline((Date.now() - savedTime) / 1000);
 showTab('auto');
