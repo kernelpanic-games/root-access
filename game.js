@@ -900,7 +900,7 @@ async function submitScore() {
 async function loadBoard() {
   lbList.textContent = 'loading...';
   try {
-    const url = SB_URL + '/rest/v1/scores?select=player_id,name,score,run_score&order=' +
+    const url = SB_URL + '/rest/v1/scores?select=name,score,run_score&order=' +
       lbBoard + '.desc&limit=50';
     const res = await fetch(url, { headers: { apikey: SB_KEY } });
     if (!res.ok) throw new Error(res.status);
@@ -909,7 +909,7 @@ async function loadBoard() {
     if (!rows.length) { lbList.textContent = 'no scores yet. be the first.'; return; }
     rows.forEach((r, i) => {
       const row = document.createElement('div');
-      row.className = 'lb-row' + (r.player_id === player.id ? ' me' : '');
+      row.className = 'lb-row' + (r.name === player.name ? ' me' : '');
       const rank = document.createElement('span');
       rank.textContent = '#' + (i + 1);
       const nm = document.createElement('span');
