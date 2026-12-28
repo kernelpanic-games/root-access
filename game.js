@@ -24,10 +24,10 @@ const ITEMS = [
   { id: 'planet',  name: 'Planetary botnet', baseCost: 15000000000,    dps: 18000000 },
   { id: 'sim',     name: 'Simulation breaker',baseCost: 150000000000,  dps: 120000000 },
   { id: 'reality', name: 'Reality exploit',  baseCost: 1500000000000,  dps: 780000000 },
-  { id: 'dyson',   name: 'Dyson server',      baseCost: 2e13, dps: 1.4e10 },
-  { id: 'galaxy',  name: 'Galactic botnet',   baseCost: 3e14, dps: 2.4e11 },
-  { id: 'timeloop',name: 'Time-loop miner',   baseCost: 5e15, dps: 5e12 },
-  { id: 'multi',   name: 'Multiverse breach', baseCost: 1e17, dps: 1.2e14 },
+  { id: 'dyson',   name: 'Dyson server',      baseCost: 2e13, dps: 1.1e10 },
+  { id: 'galaxy',  name: 'Galactic botnet',   baseCost: 3e14, dps: 1.5e11 },
+  { id: 'timeloop',name: 'Time-loop miner',   baseCost: 5e15, dps: 2.5e12 },
+  { id: 'multi',   name: 'Multiverse breach', baseCost: 1e17, dps: 4e13 },,
 ];
 
 const UPGRADES = [
@@ -45,10 +45,10 @@ const UPGRADES = [
   { id: 'mesh',     name: 'Planetary mesh',      cost: 10000000000,   desc: 'Click +4.5M each',     add: 4500000,   rep: true },
   { id: 'simhook',  name: 'Sim injector',        cost: 100000000000,  desc: 'Click +30M each',      add: 30000000,  rep: true },
   { id: 'realhook', name: 'Reality hook',        cost: 1000000000000, desc: 'Click +200M each',     add: 200000000, rep: true },
-  { id: 'dysontap',  name: 'Dyson tap',      cost: 2e13, desc: 'Click +6B each',   add: 6e9,    rep: true },
-  { id: 'galhook',   name: 'Galaxy hook',    cost: 3e14, desc: 'Click +90B each',  add: 9e10,   rep: true },
-  { id: 'splice',    name: 'Time splice',    cost: 5e15, desc: 'Click +1.5T each', add: 1.5e12, rep: true },
-  { id: 'multitap',  name: 'Multiverse tap', cost: 1e17, desc: 'Click +30T each',  add: 3e13,   rep: true },
+   { id: 'dysontap',  name: 'Dyson tap',      cost: 2e13, desc: 'Click +4B each',  add: 4e9,  rep: true },
+  { id: 'galhook',   name: 'Galaxy hook',    cost: 3e14, desc: 'Click +60B each', add: 6e10, rep: true },
+  { id: 'splice',    name: 'Time splice',    cost: 5e15, desc: 'Click +1T each',  add: 1e12, rep: true },
+  { id: 'multitap',  name: 'Multiverse tap', cost: 1e17, desc: 'Click +20T each', add: 2e13, rep: true },
 ];
 const UP_GROWTH = 1.25;   // price growth per repeat buy
 // ---- key shop perks ----
