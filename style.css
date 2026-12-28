@@ -559,3 +559,13 @@ body.lowfx .log::after, body.lowfx .scan { animation: none; }
 body.lowfx .scan { display: none; }
 body.lowfx .center::before { display: none; }
 .item.slow .rate { color: #ffd84a; }
+
+/* multiverse core tier */
+.laptop.t6 { color: #ffd700; filter: drop-shadow(0 0 28px rgba(255, 215, 0, .85)); }
+.laptop.t6 [stroke] { stroke: #ffd700; }
+.laptop.glitch.t6 { animation: glitch .16s steps(2) 1; }
+
+/* buy x1 / x10 / max + stats */
+.buy-modes { display: flex; gap: 8px; margin-bottom: 10px; }
+.buy-modes .btn.active { background: var(--green); color: #000; }
+.stat-row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid rgba(57, 255, 122, .2); }

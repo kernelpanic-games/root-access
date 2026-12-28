@@ -27,7 +27,7 @@ const ITEMS = [
   { id: 'dyson',   name: 'Dyson server',      baseCost: 2e13, dps: 1.1e10 },
   { id: 'galaxy',  name: 'Galactic botnet',   baseCost: 3e14, dps: 1.5e11 },
   { id: 'timeloop',name: 'Time-loop miner',   baseCost: 5e15, dps: 2.5e12 },
-  { id: 'multi',   name: 'Multiverse breach', baseCost: 1e17, dps: 4e13 },,
+  { id: 'multi',   name: 'Multiverse breach', baseCost: 1e17, dps: 4e13 },
 ];
 
 const UPGRADES = [
@@ -45,7 +45,7 @@ const UPGRADES = [
   { id: 'mesh',     name: 'Planetary mesh',      cost: 10000000000,   desc: 'Click +4.5M each',     add: 4500000,   rep: true },
   { id: 'simhook',  name: 'Sim injector',        cost: 100000000000,  desc: 'Click +30M each',      add: 30000000,  rep: true },
   { id: 'realhook', name: 'Reality hook',        cost: 1000000000000, desc: 'Click +200M each',     add: 200000000, rep: true },
-   { id: 'dysontap',  name: 'Dyson tap',      cost: 2e13, desc: 'Click +4B each',  add: 4e9,  rep: true },
+  { id: 'dysontap',  name: 'Dyson tap',      cost: 2e13, desc: 'Click +4B each',  add: 4e9,  rep: true },
   { id: 'galhook',   name: 'Galaxy hook',    cost: 3e14, desc: 'Click +60B each', add: 6e10, rep: true },
   { id: 'splice',    name: 'Time splice',    cost: 5e15, desc: 'Click +1T each',  add: 1e12, rep: true },
   { id: 'multitap',  name: 'Multiverse tap', cost: 1e17, desc: 'Click +20T each', add: 2e13, rep: true },
@@ -142,11 +142,11 @@ const ACHIEVEMENTS = [
   { id: 'collector',  name: 'Collector',        desc: 'Own every click upgrade',         test: () => UPGRADES.every(u => upCount(u) > 0) },
   { id: 'trophy25',   name: 'Trophy hunter',    desc: 'Collect 25 trophies',             test: () => trophyCount() >= 25 },
   { id: 'wipe', name: 'Fresh install', desc: 'Rebirth for the first time', test: () => state.prestiges >= 1 },
-  { id: 'dyson1',  name: 'Star eater',      desc: 'Buy a Dyson server',          test: () => state.owned.dyson >= 1 },
-  { id: 'galaxy1', name: 'Milky way owned', desc: 'Buy a Galactic botnet',       test: () => state.owned.galaxy >= 1 },
-  { id: 'time1',   name: 'Deja vu',         desc: 'Buy a Time-loop miner',       test: () => state.owned.timeloop >= 1 },
-  { id: 'multi1',  name: 'Every timeline',  desc: 'Buy a Multiverse breach',     test: () => state.owned.multi >= 1 },
-  { id: 'dps10qa', name: 'Galactic scale',  desc: 'Reach 10Qa data/sec',         test: () => state.dps >= 1e16 },
+  { id: 'dyson1',  name: 'Star eater',      desc: 'Buy a Dyson server',            test: () => state.owned.dyson >= 1 },
+  { id: 'galaxy1', name: 'Milky way owned', desc: 'Buy a Galactic botnet',         test: () => state.owned.galaxy >= 1 },
+  { id: 'time1',   name: 'Deja vu',         desc: 'Buy a Time-loop miner',         test: () => state.owned.timeloop >= 1 },
+  { id: 'multi1',  name: 'Every timeline',  desc: 'Buy a Multiverse breach',       test: () => state.owned.multi >= 1 },
+  { id: 'dps10qa', name: 'Galactic scale',  desc: 'Reach 10Qa data/sec',           test: () => state.dps >= 1e16 },
   { id: 'run1sx',  name: 'Endgame',         desc: 'Earn 1Sx data in a single run', test: () => state.run >= 1e21 },
 ];
 
@@ -161,6 +161,7 @@ const CORE_TESTS = {
 ACHIEVEMENTS.forEach(a => { if (CORE_TESTS[a.id]) a.test = CORE_TESTS[a.id]; });
 
 const state = {
+  played: 0, crits: 0, breaches: 0, bestRun: 0,
   data: 0, clickValue: 1, clickAdd: 0, clickPct: 0, dps: 0, clicks: 0,
   run: 0, total: 0, keys: 0, keysEarned: 0, perks: {}, prestiges: 0, bonuses: 0,
   owned: {}, seen: {}, bought: {}, ach: {},
@@ -228,6 +229,7 @@ function render() {
   updateUnlocks();
   updateGoal();
   updatePctRates();
+  renderStats();
 }
 
 function floatText(text, x, y, cls) {
@@ -246,6 +248,7 @@ const CRIT_CHANCE = 0.05, CRIT_MULT = 5;
 laptopEl.addEventListener('click', e => {
   state.clicks++;
   const crit = Math.random() < critChance();
+  if (crit) state.crits++;
   const gain = clickGain() * (crit ? critMult() : 1);
   earn(gain);
   addProgress(CLICK_PTS);
@@ -265,9 +268,42 @@ const itemEls = {};
 const upgradeEls = {};
 let activeTab = 'auto';
 
-function cost(item) {
+let buyMode = 1;   // 1, 10 or 'max'
+
+function cost(item, have = state.owned[item.id]) {
   const disc = 1 - 0.02 * perk('discount');
-  return Math.ceil(item.baseCost * Math.pow(1.15, state.owned[item.id]) * disc);
+  return Math.ceil(item.baseCost * Math.pow(1.15, have) * disc);
+}
+
+// how many to buy in the current mode, and the total price
+function bulk(priceAt, have) {
+  const limit = buyMode === 'max' ? 1000 : buyMode;
+  let n = 0, total = 0;
+  while (n < limit) {
+    const c = priceAt(have + n);
+    if (buyMode === 'max' && total + c > state.data) break;
+    total += c;
+    n++;
+  }
+  if (!n) return { n: 1, total: priceAt(have) };
+  return { n, total };
+}
+function itemBulk(item) { return bulk(h => cost(item, h), state.owned[item.id]); }
+function upBulk(u) {
+  return u.rep ? bulk(h => upCost(u, h), upCount(u)) : { n: 1, total: u.cost };
+}
+
+function buildModes() {
+  const row = document.createElement('div');
+  row.className = 'buy-modes';
+  [1, 10, 'max'].forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'btn' + (m === buyMode ? ' active' : '');
+    b.textContent = m === 'max' ? 'Max' : 'x' + m;
+    b.onclick = () => { buyMode = m; showTab(activeTab); };
+    row.appendChild(b);
+  });
+  list.appendChild(row);
 }
 
 function recalcDps() {
@@ -275,10 +311,10 @@ function recalcDps() {
 }
 
 function buy(item) {
-  const c = cost(item);
-  if (state.data < c) { fx.error(); return; }
-  state.data -= c;
-  state.owned[item.id]++;
+  const { n, total } = itemBulk(item);
+  if (state.data < total) { fx.error(); return; }
+  state.data -= total;
+  state.owned[item.id] += n;
   recalcDps();
   updateSetup();
   fx.buy();
@@ -286,15 +322,15 @@ function buy(item) {
 }
 
 function upCount(u) { return Number(state.bought[u.id]) || 0; }
-function upCost(u) { return u.rep ? Math.ceil(u.cost * Math.pow(UP_GROWTH, upCount(u))) : u.cost; }
+function upCost(u, have = upCount(u)) { return u.rep ? Math.ceil(u.cost * Math.pow(UP_GROWTH, have)) : u.cost; }
 function upMaxed(u) { return !u.rep && upCount(u) >= 1; }
 
 function buyUpgrade(u) {
   if (upMaxed(u)) return;
-  const c = upCost(u);
-  if (state.data < c) { fx.error(); return; }
-  state.data -= c;
-  state.bought[u.id] = upCount(u) + 1;
+  const { n, total } = upBulk(u);
+  if (state.data < total) { fx.error(); return; }
+  state.data -= total;
+  state.bought[u.id] = upCount(u) + n;
   recalcAll();
   updateSetup();
   fx.buy();
@@ -302,6 +338,7 @@ function buyUpgrade(u) {
 }
 
 function buildItems() {
+  buildModes();
   ITEMS.forEach(item => {
     const btn = document.createElement('button');
     btn.className = 'item';
@@ -315,6 +352,7 @@ function buildItems() {
 }
 
 function buildUpgrades() {
+  buildModes();
   UPGRADES.forEach(u => {
     const btn = document.createElement('button');
     btn.className = 'item';
@@ -335,10 +373,11 @@ function updateItems() {
     if (!state.seen[item.id] && state.data >= item.baseCost * 0.5) state.seen[item.id] = true;
     const seen = state.seen[item.id];
     btn.classList.toggle('locked', !seen);
-    btn.classList.toggle('can-buy', state.data >= c);
+    const buyN = itemBulk(item);
+    btn.classList.toggle('can-buy', state.data >= buyN.total);
     btn.querySelector('.name').textContent = seen ? item.name : '???';
     btn.querySelector('.owned').textContent = 'x' + state.owned[item.id];
-    btn.querySelector('.price').textContent = fmt(c) + ' data';
+    btn.querySelector('.price').textContent = fmt(buyN.total) + ' data' + (buyN.n > 1 ? ' (x' + buyN.n + ')' : '');
     const pb = c / (item.dps * mult());
     btn.classList.toggle('slow', pb > 3600);
     btn.querySelector('.rate').textContent = seen ? '+' + fmtRate(item.dps) + '/s each · back in ' + fmtTime(pb) : 'locked';
@@ -355,10 +394,11 @@ function updateUpgrades() {
     const clicks = u.add ? c / (u.add * mult()) : Infinity;
     const showPb = !maxed && u.add && isFinite(clicks);
     btn.classList.toggle('done', maxed);
-    btn.classList.toggle('can-buy', !maxed && state.data >= c);
+    const buyN = upBulk(u);
+    btn.classList.toggle('can-buy', !maxed && state.data >= buyN.total);
     btn.classList.toggle('slow', !!showPb && clicks > 5000);
     btn.querySelector('.owned').textContent = maxed ? 'OWNED' : (u.rep && n ? 'x' + n : '');
-    btn.querySelector('.price').textContent = maxed ? '' : fmt(c) + ' data';
+    btn.querySelector('.price').textContent = maxed ? '' : fmt(buyN.total) + ' data' + (buyN.n > 1 ? ' (x' + buyN.n + ')' : '');
     btn.querySelector('.rate').textContent = u.desc +
       (showPb ? ' · back in ' + fmt(Math.ceil(clicks)) + ' clicks' : '');
   });
@@ -541,6 +581,10 @@ function makeSnapshot() {
     seen: state.seen,
     bought: state.bought,
     time: hiddenAt || Date.now(),
+    played: state.played,
+    crits: state.crits,
+    breaches: state.breaches,
+    bestRun: state.bestRun,
     clicks: state.clicks,
     ach: state.ach,
     run: state.run,
@@ -572,6 +616,10 @@ function applySnapshot(s) {
   PERKS.forEach(p => { state.perks[p.id] = Number(s.perks && s.perks[p.id]) || 0; });
   state.prestiges = Number(s.prestiges) || 0;
   state.bonuses = Number(s.bonuses) || 0;
+  state.played = Number(s.played) || 0;
+  state.crits = Number(s.crits) || 0;
+  state.breaches = Number(s.breaches) || 0;
+  state.bestRun = Math.max(Number(s.bestRun) || 0, state.run);
 }
 
 function save() {
@@ -625,6 +673,10 @@ function resetGame() {
   PERKS.forEach(p => { state.perks[p.id] = 0; });
   state.prestiges = 0;
   state.bonuses = 0;
+  state.played = 0;
+  state.crits = 0;
+  state.breaches = 0;
+  state.bestRun = 0;
   state.data = 0;
   refreshAll();
 }
@@ -815,6 +867,7 @@ const TIERS = [
   { at: 1e12, name: 'quantum core', perk: 'breach rewards +25%',        breach: 0.25 },
   { at: 1e15, name: 'orbital node', perk: 'anomalies +50%, 20% sooner', anomaly: 0.5, wait: 0.2 },
   { at: 1e18, name: 'singularity',  perk: '+25% income, crit +5%',      inc: 0.25, crit: 0.05 },
+  { at: 1e21, name: 'multiverse core', perk: '+50% income', inc: 0.5 },
 ];
 const tierEl = document.getElementById('tier-name');
 const tierPerkEl = document.getElementById('tier-perk');
@@ -1080,6 +1133,36 @@ function updateUnlocks() {
   if (!now.keys && activeTab === 'keys') showTab('auto');
 }
 
+// ---- stats popup ----
+const statsModal = document.getElementById('stats-modal');
+const statsList = document.getElementById('stats-list');
+const closeStats = () => statsModal.classList.remove('open');
+document.getElementById('stats-btn').onclick = () => { statsModal.classList.add('open'); renderStats(); };
+document.getElementById('stats-close').onclick = closeStats;
+statsModal.addEventListener('click', e => { if (e.target === statsModal) closeStats(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStats(); });
+
+function renderStats() {
+  if (!statsModal.classList.contains('open')) return;
+  const rows = [
+    ['time played', fmtTime(state.played)],
+    ['total data earned', fmt(state.total)],
+    ['best run', fmt(Math.max(state.bestRun, state.run))],
+    ['data per second', fmtRate(state.dps)],
+    ['data per click', fmtRate(clickGain())],
+    ['clicks', state.clicks.toLocaleString()],
+    ['critical hits', state.crits.toLocaleString()],
+    ['crit chance', Math.round(critChance() * 100) + '% (x' + critMult() + ')'],
+    ['targets breached', state.breaches.toLocaleString()],
+    ['anomalies caught', state.bonuses.toLocaleString()],
+    ['rebirths', state.prestiges.toLocaleString()],
+    ['keys earned', fmt(state.keysEarned)],
+    ['trophies', trophyCount() + ' / ' + ACHIEVEMENTS.length],
+  ];
+  statsList.innerHTML = rows.map(r =>
+    '<div class="stat-row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('');
+}
+
 load();
 updateTier();   // set tier first so offline earnings get its bonus
 recalcAll();
@@ -1186,6 +1269,7 @@ function addProgress(pts) {
 function breach() {
   const gain = targetReward();
   earn(gain);
+  state.breaches++;
   logLine('[+] ' + target.name + ' breached: +' + fmt(gain) + ' data');
   fx.breach();
   progress = 0;
@@ -1254,6 +1338,8 @@ function loop(now) {
   const dt = Math.min((now - last) / 1000, 1);   // seconds since last frame (max 1)
   last = now;
   earn(state.dps * dt);
+  state.played += dt;
+  state.bestRun = Math.max(state.bestRun, state.run);
   bonusTick(dt);
   breachTick(dt);
   render();
