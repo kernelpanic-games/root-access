@@ -24,6 +24,10 @@ const ITEMS = [
   { id: 'planet',  name: 'Planetary botnet', baseCost: 15000000000,    dps: 18000000 },
   { id: 'sim',     name: 'Simulation breaker',baseCost: 150000000000,  dps: 120000000 },
   { id: 'reality', name: 'Reality exploit',  baseCost: 1500000000000,  dps: 780000000 },
+  { id: 'dyson',   name: 'Dyson server',      baseCost: 2e13, dps: 1.4e10 },
+  { id: 'galaxy',  name: 'Galactic botnet',   baseCost: 3e14, dps: 2.4e11 },
+  { id: 'timeloop',name: 'Time-loop miner',   baseCost: 5e15, dps: 5e12 },
+  { id: 'multi',   name: 'Multiverse breach', baseCost: 1e17, dps: 1.2e14 },
 ];
 
 const UPGRADES = [
@@ -41,6 +45,10 @@ const UPGRADES = [
   { id: 'mesh',     name: 'Planetary mesh',      cost: 10000000000,   desc: 'Click +4.5M each',     add: 4500000,   rep: true },
   { id: 'simhook',  name: 'Sim injector',        cost: 100000000000,  desc: 'Click +30M each',      add: 30000000,  rep: true },
   { id: 'realhook', name: 'Reality hook',        cost: 1000000000000, desc: 'Click +200M each',     add: 200000000, rep: true },
+  { id: 'dysontap',  name: 'Dyson tap',      cost: 2e13, desc: 'Click +6B each',   add: 6e9,    rep: true },
+  { id: 'galhook',   name: 'Galaxy hook',    cost: 3e14, desc: 'Click +90B each',  add: 9e10,   rep: true },
+  { id: 'splice',    name: 'Time splice',    cost: 5e15, desc: 'Click +1.5T each', add: 1.5e12, rep: true },
+  { id: 'multitap',  name: 'Multiverse tap', cost: 1e17, desc: 'Click +30T each',  add: 3e13,   rep: true },
 ];
 const UP_GROWTH = 1.25;   // price growth per repeat buy
 // ---- key shop perks ----
@@ -134,7 +142,23 @@ const ACHIEVEMENTS = [
   { id: 'collector',  name: 'Collector',        desc: 'Own every click upgrade',         test: () => UPGRADES.every(u => upCount(u) > 0) },
   { id: 'trophy25',   name: 'Trophy hunter',    desc: 'Collect 25 trophies',             test: () => trophyCount() >= 25 },
   { id: 'wipe', name: 'Fresh install', desc: 'Rebirth for the first time', test: () => state.prestiges >= 1 },
+  { id: 'dyson1',  name: 'Star eater',      desc: 'Buy a Dyson server',          test: () => state.owned.dyson >= 1 },
+  { id: 'galaxy1', name: 'Milky way owned', desc: 'Buy a Galactic botnet',       test: () => state.owned.galaxy >= 1 },
+  { id: 'time1',   name: 'Deja vu',         desc: 'Buy a Time-loop miner',       test: () => state.owned.timeloop >= 1 },
+  { id: 'multi1',  name: 'Every timeline',  desc: 'Buy a Multiverse breach',     test: () => state.owned.multi >= 1 },
+  { id: 'dps10qa', name: 'Galactic scale',  desc: 'Reach 10Qa data/sec',         test: () => state.dps >= 1e16 },
+  { id: 'run1sx',  name: 'Endgame',         desc: 'Earn 1Sx data in a single run', test: () => state.run >= 1e21 },
 ];
+
+// older "own everything" trophies only count the original items
+const CORE_ITEMS = ITEMS.slice(0, 12), CORE_UPS = UPGRADES.slice(0, 14);
+const CORE_TESTS = {
+  variety:   () => CORE_ITEMS.every(i => state.owned[i.id] > 0),
+  all10:     () => CORE_ITEMS.every(i => state.owned[i.id] >= 10),
+  all25:     () => CORE_ITEMS.every(i => state.owned[i.id] >= 25),
+  collector: () => CORE_UPS.every(u => upCount(u) > 0),
+};
+ACHIEVEMENTS.forEach(a => { if (CORE_TESTS[a.id]) a.test = CORE_TESTS[a.id]; });
 
 const state = {
   data: 0, clickValue: 1, clickAdd: 0, clickPct: 0, dps: 0, clicks: 0,
